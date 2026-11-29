@@ -1,0 +1,5 @@
+config.json
+dist/
+fonts/
+*.seed.json
+__pycache__/
