@@ -35,6 +35,12 @@ const ui={view:"today",learner:null,sel:{},editing:{},mushaf:{page:595,hlFor:"ju
 try{const p=+localStorage.getItem("hifz-page");if(p>=1&&p<=604)ui.mushaf.page=p}catch(e){}
 
 const L=id=>state.learners[id];
+const MUSHAF_IMG=p=>`https://raw.githubusercontent.com/GovarJabbar/Quran-PNG/master/${String(p).padStart(3,"0")}.png`;
+const MUSHAF_IMG2=p=>`https://cdn.jsdelivr.net/gh/GovarJabbar/Quran-PNG@master/${String(p).padStart(3,"0")}.png`;
+try{ui.mmode=localStorage.getItem("hifz-mmode")||"img"}catch(e){ui.mmode="img"}
+let swX=null;
+R.addEventListener("touchstart",e=>{const im=e.target.closest&&e.target.closest("#mimg");swX=im?e.touches[0].clientX:null;},{passive:true});
+R.addEventListener("touchend",e=>{if(swX===null)return;const dx=e.changedTouches[0].clientX-swX;swX=null;if(Math.abs(dx)<60)return;openPage(ui.mushaf.page+(dx>0?1:-1));render();},{passive:true});
 const G=(l,f,m)=>l&&l.male?m:f;
 const ids=()=>state?Object.keys(state.learners).sort((a,b)=>(L(a).sort||0)-(L(b).sort||0)):[];
 
@@ -233,7 +239,7 @@ function taskBlock(id){
 function viewToday(){
   const k=today(),d=parseKey(k);
   const pending=ids().filter(id=>L(id).task&&!((L(id).days||{})[k]||{}).got).length;
-  let h=`<div class="row"><div class="stats"><div class="stat"><b>${ids().length}</b><span>в журнале</span></div><div class="stat"><b>${pending}</b><span>задания принять</span></div></div><div class="eyebrow">${cap(WD[d.getDay()])}, ${d.getDate()} ${MON[d.getMonth()]}</div></div>`;
+  let h=``;
   h+=ids().map(learnerToday).join("");
   return h;
 }
@@ -362,10 +368,27 @@ function pageHTML(p){
 }
 
 function viewMushaf(){
-  const m=ui.mushaf,p=m.page,pg=pageHTML(p);
+  const m=ui.mushaf,p=m.page,img=ui.mmode!=="text",pg=pageHTML(p,img);
   const firstS=suraOfId(PAGE_START[p]);
   const who=m.hlFor&&state.learners[m.hlFor];
-  return `<div class="seg" role="group" aria-label="Чей мусхаф">${ids().map(id=>`<button data-act="hlfor" data-id="${id}" aria-pressed="${m.hlFor===id}">${esc(L(id).name)}</button>`).join("")}</div>
+  const modeSeg=`<div class="seg" role="group" aria-label="Вид мусхафа"><button data-act="mmode" data-mode="img" aria-pressed="${img}">Мединский мусхаф</button><button data-act="mmode" data-mode="text" aria-pressed="${!img}">Текст и слабые аяты</button></div>`;
+  if(img){
+    [p-1,p+1].forEach(q=>{if(q>=1&&q<=604){const im=new Image();im.src=MUSHAF_IMG(q);}});
+    return `${modeSeg}
+   <div class="chips">${ids().filter(id=>L(id).task).map(id=>{const t=L(id).task,pg2=pageOf(aid(t.s,t.f));return `<button class="chip" data-act="open" data-page="${pg2}" data-s="${t.s}" data-a="${t.f}" data-for="${id}">${esc(L(id).name)}: ${esc(S(t.s).ru)} ${t.f}–${t.t} · стр. ${pg2}</button>`;}).join("")}</div>
+   <form class="mform" data-form="mushaf">
+     <label>Страница<input id="m-page" name="p" type="number" min="1" max="604" value="${p}"></label>
+     <label>Сура<select id="m-s" name="s">${suraOptions(firstS)}</select></label>
+     <label>Аят<input id="m-a" name="a" type="number" min="1" value="1"></label>
+     <button class="btn" type="submit">Открыть</button>
+   </form>
+   <div class="row"><span class="note"><b>Стр. ${p} из 604</b> · джуз ${pg.juz} · ${esc(pg.label)}</span></div>
+   ${m.target?`<div class="note" style="color:var(--accent)">Открыто: ${esc(S(m.target.s).ru)} ${m.target.s}:${m.target.a}</div>`:""}
+   <div class="pager"><button class="btn" data-act="pg" data-d="1">← Следующая</button><button class="btn" data-act="pg" data-d="-1">Предыдущая →</button></div>
+   <div class="sheet mimg" id="mimg"><img src="${MUSHAF_IMG(p)}" alt="Мусхаф, страница ${p}" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='${MUSHAF_IMG2(p)}'}"><div class="pno">${arNum(p)}</div></div>
+   <p class="note" style="text-align:center">Листать можно кнопками или свайпом по странице.</p>
+   <div class="pager"><button class="btn" data-act="pg" data-d="1">← Следующая</button><button class="btn" data-act="pg" data-d="-1">Предыдущая →</button></div>`;}
+  return `${modeSeg}<div class="seg" role="group" aria-label="Чей мусхаф">${ids().map(id=>`<button data-act="hlfor" data-id="${id}" aria-pressed="${m.hlFor===id}">${esc(L(id).name)}</button>`).join("")}</div>
    <div class="callout">${who?`Подсвечено задание и выученное у ${esc(who.name)}. Нажми на аят, чтобы отметить его слабым, нажми ещё раз, чтобы снять.`:"Выбери имя, чтобы подсветить задание и отмечать слабые аяты."}</div>
    <form class="mform" data-form="mushaf">
      <label>Страница<input id="m-page" name="p" type="number" min="1" max="604" value="${p}"></label>
@@ -414,14 +437,15 @@ R.addEventListener("click",e=>{
     case"fail":act.failed(id);break;
     case"edit":ui.editing[id]=true;render();break;
     case"cancelEdit":ui.editing[id]=false;render();break;
-    case"learner":ui.learner=id;render();window.scrollTo(0,0);break;
+    case"learner":ui.learner=id;render();R.host.scrollIntoView();break;
     case"learners":ui.learner=null;render();break;
     case"sel":ui.sel[id]=ui.sel[id]===s?null:s;render();break;
     case"full":act.markFull(id,s);break;
     case"weak":act.toggleWeak(id,s);break;
     case"wipe":act.wipe(id,s);break;
-    case"open":{const f=el.dataset.for;if(f)ui.mushaf.hlFor=f;openPage(+el.dataset.page,+el.dataset.s,+el.dataset.a);go("mushaf");window.scrollTo(0,0);break;}
+    case"open":{const f=el.dataset.for;if(f)ui.mushaf.hlFor=f;openPage(+el.dataset.page,+el.dataset.s,+el.dataset.a);go("mushaf");R.host.scrollIntoView();break;}
     case"pg":openPage(ui.mushaf.page+(+el.dataset.d));render();break;
+    case"mmode":ui.mmode=el.dataset.mode;try{localStorage.setItem("hifz-mmode",ui.mmode)}catch(e){}render();break;
     case"hlfor":ui.mushaf.hlFor=id;render();break;
     case"ayah":{const w=ui.mushaf.hlFor;if(w&&state.learners[w])act.toggleWeakAy(w,s,+el.dataset.n);else toast("Сначала выбери имя над мусхафом.");break;}
     case"mur":act.toggleMur(id,s);break;

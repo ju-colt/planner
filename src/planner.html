@@ -406,7 +406,7 @@ body.jp-day{background:#F4EEE2}
 
   <div class="wrap" id="jp-app" hidden>
     <div id="jp-view"></div>
-    <footer class="foot"><span id="jp-status"></span><button class="linkbtn" data-act="logout" id="jp-logout">Сменить ключ</button><span style="width:100%;font-size:11.5px;opacity:.6">версия от 30 ноября · молочная тема</span></footer>
+    <footer class="foot"><span id="jp-status"></span><button class="linkbtn" data-act="logout" id="jp-logout">Сменить ключ</button><span style="width:100%;font-size:11.5px;opacity:.6">версия от 30 ноября, вечер · хифз+мусхаф</span></footer>
   </div>
 
   <nav class="tabbar" id="jp-tabbar" hidden aria-label="Разделы">
@@ -582,7 +582,10 @@ async function pull(){
     queue.forEach(q=>applyItem(st,q));
     S=st;saveLocal();
     maybeSeed();
-    if(hifzOK&&!S.hifz&&HIFZ_SEED)commit({action:'hifz_set',state:HIFZ_SEED},'hifz');
+    if(hifzOK&&HIFZ_SEED){
+      if(!S.hifz)commit({action:'hifz_set',state:HIFZ_SEED},'hifz');
+      else if(HIFZ_SEED.migrated&&S.hifz.migrated!==HIFZ_SEED.migrated)commit({action:'hifz_set',state:mergeHifz(S.hifz,HIFZ_SEED)},'hifz');
+    }
     if(window.JPHifz){JPHifz.update(S.hifz===undefined?null:S.hifz);JPHifz.status()}
     if(!editing&&!sheetOpen())render();
     if(queue.length)flush();else setStatus('ok');
@@ -1199,6 +1202,24 @@ const hzApi={
   note:()=>hifzOld?'Журнал сохраняется только на этом устройстве: обнови код скрипта в таблице (версия 4), чтобы он попадал в Google Таблицу.':'',
   loadMaps:()=>window.JPHifzMaps?Promise.resolve():(hzMapsLoading=hzMapsLoading||loadScript(HIFZ_BASE+'hifz-maps.js').catch(e=>{hzMapsLoading=null;throw e}))
 };
+/* разовый перенос отметок из прежнего журнала хифза (на Тильде): объединяем, ничего не теряя */
+function mergeHifz(cur,old){
+  const out=clone(cur);out.learners=out.learners||{};
+  const ranges=(x,y)=>{const all=[...(x||[]),...(y||[])].map(r=>[r[0],r[1]]).sort((a,b)=>a[0]-b[0]),res=[];
+    all.forEach(r=>{const l=res[res.length-1];if(l&&r[0]<=l[1]+1)l[1]=Math.max(l[1],r[1]);else res.push(r)});return res};
+  Object.keys(old.learners||{}).forEach(id=>{
+    const o=old.learners[id],c=out.learners[id];
+    if(!c){out.learners[id]=clone(o);return}
+    const L={};new Set([...Object.keys(c.learned||{}),...Object.keys(o.learned||{})]).forEach(k=>L[k]=ranges((c.learned||{})[k],(o.learned||{})[k]));c.learned=L;
+    ['mur','weak'].forEach(f=>c[f]=Object.assign({},o[f]||{},c[f]||{}));
+    const wa=Object.assign({},o.weakAy||{});Object.keys(c.weakAy||{}).forEach(k=>wa[k]=[...new Set([...(wa[k]||[]),...c.weakAy[k]])]);c.weakAy=wa;
+    c.days=Object.assign({},o.days||{},c.days||{});
+    const seen=new Set((c.log||[]).map(e=>JSON.stringify(e)));c.log=[...(o.log||[]).filter(e=>!seen.has(JSON.stringify(e))),...(c.log||[])].sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0).slice(-300);
+    c.order=[...new Set([...(c.order||[]),...(o.order||[])])];
+    if(o.task&&(!c.task||String(o.task.at||'')>String(c.task.at||'')))c.task=clone(o.task);
+  });
+  out.migrated=old.migrated;return out;
+}
 function renderHifz(){
   const v=$('#jp-view');
   v.innerHTML=header('Хифз',{})+'<div id="jp-hz-slot"></div>';

@@ -1,6 +1,6 @@
 {
-  "api_url": "https://script.google.com/macros/s/…/exec",
-  "hifz_base": "https://cdn.jsdelivr.net/gh/ju-colt/planner@main/hifz/",
-  "hifz_seed": "",
-  "fonts_part": ""
+ "api_url": "https://script.google.com/macros/s/…/exec",
+ "hifz_base": "https://cdn.jsdelivr.net/gh/ju-colt/planner@{sha}/hifz/",
+ "hifz_seed": "",
+ "fonts_part": ""
 }

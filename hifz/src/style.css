@@ -168,3 +168,7 @@ select,input[type=number],input[type=text]{background:#F8F4EB;color:#150C0C;bord
 :host(.day) .mapchip[aria-pressed="true"]{color:#FBF8F1}
 :host(.day) .toast{background:#2A1A16;color:#F4EEE2}
 :host(.day) .card,:host(.day) .sheet{box-shadow:0 14px 30px -22px rgba(74,54,42,.4)}
+/* настоящие страницы Мединского мусхафа */
+.sheet.mimg{background:#fff;padding:14px 12px 8px}
+.mimg img{display:block;width:100%;max-width:620px;height:auto;aspect-ratio:2600/4206;margin:0 auto;object-fit:contain}
+.mimg .pno{color:#76676C}

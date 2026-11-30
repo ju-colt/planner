@@ -42,7 +42,15 @@ def build_tilda():
         return
     cfg = json.loads(read(P('config.json')))
     src = read(P('src/planner.html'))
-    base = cfg.get('hifz_base') or 'https://cdn.jsdelivr.net/gh/ju-colt/planner@main/hifz/'
+    base = cfg.get('hifz_base') or 'https://cdn.jsdelivr.net/gh/ju-colt/planner@{sha}/hifz/'
+    if '{sha}' in base:
+        # закрепляем журнал на конкретном коммите: jsDelivr кэширует @main до 12 часов,
+        # а ссылка на коммит всегда отдаёт ровно ту версию, с которой собран планер
+        import subprocess
+        sha = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT).decode().strip()
+        dirty = subprocess.check_output(['git', 'status', '--porcelain', 'hifz/'], cwd=ROOT).decode().strip()
+        if dirty: print('  ВНИМАНИЕ: hifz/ не закоммичен — сначала закоммить и запушь, потом собирай Тильду')
+        base = base.replace('{sha}', sha)
     seed = read(cfg['hifz_seed']).strip() if cfg.get('hifz_seed') else 'null'
     def make(api, hbase, seed_json):
         out = src.replace("var API_URL = 'ВСТАВЬ_СЮДА_ССЫЛКУ';", f"var API_URL = '{api}';")
