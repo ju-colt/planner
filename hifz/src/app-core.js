@@ -463,9 +463,11 @@ let mapsData=null,mapFrame=null;
 function mapHTML(n){
   const M=window.JPHifzMaps;if(!M)return "";
   let h=M[n]||"";
-  if(h)h=h.replace("<html>",'<html data-theme="dark">').replace("</body>",MAP_SKIN+"</body>");
+  const day=API.theme&&API.theme()==="day";
+  if(h)h=h.replace("<html>",day?'<html data-theme="light">':'<html data-theme="dark">').replace("</body>",(day?MAP_SKIN_DAY:MAP_SKIN)+"</body>");
   return h;
 }
+const MAP_SKIN_DAY='<style>html:root[data-theme="light"]{--bg:#F4EEE2;--surface:#FBF8F1;--soft:#EDE4D3;--ink:#2A1A16;--muted:#7A6B58;--line:rgba(42,26,22,.14);--gold:#9A7A42;--lapis:#4A362A}html,body{background:#F4EEE2!important}<\/style>';
 const MAP_SKIN='<style>html:root[data-theme="dark"]{--bg:#150C0C;--surface:#231513;--soft:#2D1C18;--ink:#F0E9DA;--muted:#A89B87;--line:rgba(240,233,218,.14);--gold:#D4B57C;--lapis:#D4B57C;--hl:#E7A08A;--hlbg:rgba(94,31,26,.55)}html,body{background:#150C0C!important}<\/style>';
 function openMap(n){
   const host=$id("mapHost");if(!host)return;

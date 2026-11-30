@@ -150,3 +150,21 @@ select,input[type=number],input[type=text]{background:#F8F4EB;color:#150C0C;bord
 .toast{background:#F0E9DA;color:#150C0C;bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 .sheet{box-shadow:0 14px 30px -20px rgba(0,0,0,.8)}
 .mapchip[aria-pressed="true"]{color:#150C0C}
+
+/* ================= дневная тема (молочная) ================= */
+:host(.day){--card:#FBF8F1;--ink:#2A1A16;--muted:#7A6B58;--line:rgba(42,26,22,.13);--accent:#9A7A42;--accent-ink:#FBF8F1;
+  --ok:#4F7A52;--ok-soft:rgba(79,122,82,.14);--warn:#B4552E;--warn-soft:rgba(180,85,46,.12);--petal:#E6D9EC;--petal-ink:#6E5C7A;
+  --glass:#EDE4D3;--glass-dec:#F6F0E4;--sheet:#FFFDF8;--frame:#C9B48A;--hl:#FFF1B8;--rest:#F7E3A6;--learn:#2C7A4E;--mur:#2F8BD0;color-scheme:light}
+:host(.day) .eyebrow{color:#7A6B58}
+:host(.day) .label{color:#9A7A42}
+:host(.day) .tab[aria-selected="true"]{background:#2A1A16;color:#F4EEE2}
+:host(.day) .tab[aria-selected="true"] .badge{background:#D4B57C;color:#2A1A16}
+:host(.day) .btn{background:#EDE4D3;color:#2A1A16}
+:host(.day) .btn.ok,:host(.day) .btn.primary{color:#FBF8F1}
+:host(.day) .chip{background:#EDE4D3;color:#2A1A16}
+:host(.day) .callout{background:#EDE4D3}
+:host(.day) .callout.rest{color:#2A1A16}
+:host(.day) .cell.solid,:host(.day) .step.done .num{color:#FBF8F1}
+:host(.day) .mapchip[aria-pressed="true"]{color:#FBF8F1}
+:host(.day) .toast{background:#2A1A16;color:#F4EEE2}
+:host(.day) .card,:host(.day) .sheet{box-shadow:0 14px 30px -22px rgba(74,54,42,.4)}

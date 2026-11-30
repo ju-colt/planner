@@ -351,6 +351,48 @@ body{background:#150C0C}
 #jp .rnums button{border:1px solid #D6CCB8;background:#F8F4EB;border-radius:8px;padding:7px 0;font-weight:700;font-size:14px;color:#150C0C}
 #jp .rnums button[aria-pressed="true"]{background:#4A362A;border-color:#4A362A;color:#F0E9DA}
 @media (prefers-reduced-motion:reduce){#jp *{transition:none!important}}
+
+/* ---- кнопка темы ---- */
+#jp .thm{flex:none;width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--gold-l);display:grid;place-items:center;padding:0;align-self:center}
+#jp .thm svg{width:20px;height:20px}
+#jp .thmcard{padding:14px;display:flex;flex-direction:column;gap:8px}
+#jp .thmcard small{color:var(--muted);font-size:13px}
+/* ================= дневная тема: молочный фон ================= */
+body.jp-day{background:#F4EEE2}
+#jp.day{--bg:#F4EEE2;--surface:#FBF8F1;--surface2:#EDE4D3;--ink:#2A1A16;--muted:#7A6B58;--line:rgba(42,26,22,.13);--gold:#9A7A42;--gold-l:#9A7A42;color-scheme:light}
+#jp.day::before{background:radial-gradient(55% 40% at 0% 0%,rgba(184,151,90,.22),transparent 70%),radial-gradient(55% 40% at 100% 40%,rgba(46,61,47,.09),transparent 70%),radial-gradient(60% 45% at 20% 100%,rgba(43,58,85,.07),transparent 70%)}
+#jp.day h1{color:#2A1A16}
+#jp.day .hand,#jp.day .tally span{color:#7A6B58}
+#jp.day .card{box-shadow:0 14px 30px -22px rgba(74,54,42,.4)}
+#jp.day .seg button[aria-pressed="true"]{background:#2A1A16;color:#F4EEE2}
+#jp.day .dc .pr{background:rgba(42,26,22,.1)}
+#jp.day .card .cb,#jp.day .col:not(.imp) .cb{border-color:rgba(42,26,22,.45)}
+#jp.day .card .cb.on,#jp.day .col:not(.imp) .cb.on{background:#4A362A;border-color:#4A362A}
+#jp.day .card .cb.on svg path,#jp.day .col:not(.imp) .cb.on svg path{stroke:#F0E9DA}
+#jp.day .fr.rest .fb{border-color:rgba(42,26,22,.22)}
+#jp.day .gh i{border-top-color:rgba(42,26,22,.12)}
+#jp.day .gb.rest{background:repeating-linear-gradient(135deg,rgba(42,26,22,.05) 0 6px,transparent 6px 12px);box-shadow:inset 0 0 0 1px rgba(42,26,22,.12)}
+#jp.day .hrow,#jp.day .q{box-shadow:inset 0 0 0 1px rgba(255,255,255,.07),0 14px 26px -20px rgba(74,54,42,.5)}
+#jp.day .tabbar{background:rgba(251,248,241,.92);border-color:rgba(42,26,22,.12);box-shadow:0 16px 40px -18px rgba(74,54,42,.45)}
+#jp.day .tabbar button[aria-current="true"],#jp.day .tabbar button[aria-selected="true"]{background:#2A1A16;color:#F4EEE2}
+#jp.day .wrow[aria-current="true"]{background:rgba(42,26,22,.05)}
+#jp.day .bar{background:rgba(42,26,22,.1)}
+#jp.day .wdet{box-shadow:inset 0 4px 0 var(--sc),0 14px 30px -22px rgba(74,54,42,.4)}
+#jp.day .col{box-shadow:inset 0 4px 0 var(--lc),0 14px 30px -22px rgba(74,54,42,.4)}
+#jp.day .col.imp{box-shadow:0 16px 30px -18px rgba(154,122,66,.55)}
+
+#jp .wheel .wbg{fill:rgba(240,233,218,.06);stroke:rgba(240,233,218,.1)}
+#jp .wheel .wbg.on{stroke:#B8975A}
+#jp.day .wheel .wbg{fill:rgba(42,26,22,.05);stroke:rgba(42,26,22,.12)}
+#jp.day .wheel text{fill:#2A1A16}
+#jp.day .wheel text.in{fill:#F0E9DA}
+#jp.day .nav,#jp.day .dc,#jp.day .wcol h3,#jp.day .wi,#jp.day .btn,#jp.day .erow input,#jp.day .erow select,#jp.day .ritem,#jp.day .tips b,#jp.day .tstat b,#jp.day .insr b,#jp.day .wrow,#jp.day .keybox input{color:#2A1A16}
+#jp.day .dc[aria-current="true"]{background:#2A1A16;border-color:#2A1A16;color:#F4EEE2}
+#jp.day .dc[aria-current="true"] .n{color:#F4EEE2}
+#jp.day .dc[aria-current="true"] .pr{background:rgba(244,238,226,.25)}
+#jp .hd-top{flex-wrap:wrap}
+#jp .hd-top .hand{white-space:nowrap}
+#jp .hd-act{display:flex;align-items:center;gap:12px;margin-left:auto}
 </style>
 
 <div id="jp">
@@ -364,7 +406,7 @@ body{background:#150C0C}
 
   <div class="wrap" id="jp-app" hidden>
     <div id="jp-view"></div>
-    <footer class="foot"><span id="jp-status"></span><button class="linkbtn" data-act="logout" id="jp-logout">Сменить ключ</button><span style="width:100%;font-size:11.5px;opacity:.6">версия от 29 ноября · хифз</span></footer>
+    <footer class="foot"><span id="jp-status"></span><button class="linkbtn" data-act="logout" id="jp-logout">Сменить ключ</button><span style="width:100%;font-size:11.5px;opacity:.6">версия от 30 ноября · молочная тема</span></footer>
   </div>
 
   <nav class="tabbar" id="jp-tabbar" hidden aria-label="Разделы">
@@ -610,9 +652,19 @@ function tapHabit(h,date){
 }
 
 /* ================= отрисовка: общие куски ================= */
+/* ================= тема: день (молочная) / ночь (wood brown) ================= */
+const THM_SUN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>', THM_MOON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a6.8 6.8 0 0 0 10.5 10.5z"/></svg>';
+let THEME=(()=>{try{return localStorage.getItem('jp-theme')||'auto'}catch(e){return 'auto'}})();
+function isDay(){if(THEME==='day')return true;if(THEME==='night')return false;const h=new Date().getHours();return h>=7&&h<19}
+function applyTheme(){
+  const d=isDay(),el=document.getElementById('jp');if(!el)return;
+  el.classList.toggle('day',d);document.body.classList.toggle('jp-day',d);
+  if(window.JPHifz&&JPHifz.theme)JPHifz.theme(d?'day':'night');
+}
+function setTheme(t){THEME=t;try{localStorage.setItem('jp-theme',t)}catch(e){}applyTheme();render()}
 function header(title,note){
   const t=today(),ti=wdIdx(t),td=parse(t);
-  return '<div class="hd"><div class="hd-top"><span class="hand">'+WD_S[ti]+', '+td.getDate()+' '+MG[td.getMonth()]+'</span>'+(note.right||'')+'</div>'+
+  return '<div class="hd"><div class="hd-top"><span class="hand">'+WD_S[ti]+', '+td.getDate()+' '+MG[td.getMonth()]+'</span>'+'<span class="hd-act">'+(note.right||'')+'<button class="thm" data-act="theme" aria-label="'+(isDay()?'Включить ночную тему':'Включить дневную тему')+'">'+(isDay()?THM_MOON:THM_SUN)+'</button></span></div>'+
     '<h1>'+title+'</h1>'+(note.left?'<div class="note">'+note.left+'</div>':'')+'</div>';
 }
 function ring(p,on){
@@ -822,6 +874,7 @@ function renderRef(){
   const acts=activities();
   let html=header('Справочник',{});
   html+='<p class="lead">Меняешь здесь один раз — меняется во всех днях.</p>';
+  html+='<div class="rsec"><div class="rh"><h4>Оформление</h4></div><div class="card thmcard"><div class="seg">'+[['auto','Авто'],['day','День'],['night','Ночь']].map(x=>'<button data-theme="'+x[0]+'" aria-pressed="'+(THEME===x[0])+'">'+x[1]+'</button>').join('')+'</div><small>Авто: молочная тема с 7:00 до 19:00, тёмная — вечером и ночью.</small></div></div>';
   html+='<div class="rsec"><div class="rh"><h4>Занятия</h4><button class="linkh" data-act="newact">+ новое</button></div><div class="card rlist">';
   acts.forEach((a,j)=>{html+='<button class="ritem c-'+a.c+'" data-act-i="'+j+'"><i></i><span><b>'+esc(a.t)+'</b><small>'+esc(occSummary(a))+'</small></span><em>›</em></button>'});
   html+='</div></div>';
@@ -1024,13 +1077,14 @@ function wheelSVG(R,rate){
   SPH.forEach((s,i)=>{
     const a0=-Math.PI/2+i*step+gap/2,a1=a0+step-gap,am=(a0+a1)/2,p=R[s.k].pct,on=wsel===s.k;
     const rf=R0+(R1-R0)*Math.max(0,Math.min(100,p||0))/100;
-    g+='<g data-wsph="'+s.k+'"><path d="'+sector(R0,R1,a0,a1)+'" fill="rgba(240,233,218,.06)" stroke="'+(on?'#B8975A':'rgba(240,233,218,.1)')+'" stroke-width="'+(on?2.5:1)+'"/>';
+    g+='<g data-wsph="'+s.k+'"><path d="'+sector(R0,R1,a0,a1)+'" class="wbg'+(on?' on':'')+'" stroke-width="'+(on?2.5:1)+'"/>';
     if(p)g+='<path d="'+sector(R0,rf,a0,a1)+'" fill="'+s.c+'"/>';
     if(rate[s.k]){const rr=R0+(R1-R0)*rate[s.k]/10;g+='<path d="M'+pt(rr,a0)+'A'+rr+' '+rr+' 0 0 1 '+pt(rr,a1)+'" fill="none" stroke="#D4B57C" stroke-width="2.5" stroke-dasharray="5 4"/>'}
     const lr=R0+(R1-R0)*0.64,lx=(lr*Math.cos(am)).toFixed(1),ly=lr*Math.sin(am);
-    g+='<text x="'+lx+'" y="'+(ly-2).toFixed(1)+'" font-size="22" font-weight="700">'+(p===null?'—':p)+'</text><text x="'+lx+'" y="'+(ly+14).toFixed(1)+'" font-size="11.5" opacity=".85">'+s.n+'</text></g>';
+    const tin=p!==null&&p>=72?' class="in"':'';
+    g+='<text'+tin+' x="'+lx+'" y="'+(ly-2).toFixed(1)+'" font-size="22" font-weight="700">'+(p===null?'—':p)+'</text><text'+tin+' x="'+lx+'" y="'+(ly+14).toFixed(1)+'" font-size="11.5" opacity=".85">'+s.n+'</text></g>';
   });
-  return '<svg viewBox="-172 -172 344 344" role="img" aria-label="Колесо баланса">'+g+'<circle r="'+(R0-6)+'" fill="#150C0C"/></svg>';
+  return '<svg viewBox="-172 -172 344 344" role="img" aria-label="Колесо баланса">'+g+'<circle r="'+(R0-6)+'" style="fill:var(--bg)"/></svg>';
 }
 function insights(R,P,rate){
   const out=[],nm=k=>'<b>'+SPHK[k].n+'</b>',pc=k=>'<b>'+R[k].pct+'%</b>';
@@ -1141,6 +1195,7 @@ const hzApi={
     else{S.hifz=st;saveLocal()}
     return Promise.resolve();
   },
+  theme:()=>isDay()?'day':'night',
   note:()=>hifzOld?'Журнал сохраняется только на этом устройстве: обнови код скрипта в таблице (версия 4), чтобы он попадал в Google Таблицу.':'',
   loadMaps:()=>window.JPHifzMaps?Promise.resolve():(hzMapsLoading=hzMapsLoading||loadScript(HIFZ_BASE+'hifz-maps.js').catch(e=>{hzMapsLoading=null;throw e}))
 };
@@ -1156,6 +1211,7 @@ function renderHifz(){
     .catch(()=>{hzLoading=null;if(tab==='hifz')hzHost.innerHTML='<div class="card empty"><p>Журнал не загрузился. Проверь интернет и открой вкладку ещё раз.</p></div>'});
 }
 function render(){
+  applyTheme();
   if(!KEY&&!DEMO)return;
   root.querySelectorAll('#jp-tabbar button').forEach(b=>b.setAttribute('aria-current',String(b.dataset.tab===tab)));
   $('#jp-fab').hidden=tab==='day'||tab==='wheel'||tab==='hifz';
@@ -1171,6 +1227,7 @@ function submitKey(){const v=$('#jp-keyinput').value.trim();if(!v)return;KEY=v;s
 root.addEventListener('click',e=>{
   const wg=e.target.closest('g[data-wsph]');if(wg){const k=wg.getAttribute('data-wsph');wsel=wsel===k?null:k;render();return}
   const b=e.target.closest('button');
+  if(b&&b.dataset.theme){setTheme(b.dataset.theme);return}
   if(!b){if(e.target.id==='jp-sheetbg')closeSheet();return}
   if(sheetOpen()&&$('#jp-sheet').contains(b)){if(sheetHandler)sheetHandler(b.dataset.sh,b);return}
   if(b.id==='jp-keysave'){submitKey();return}
@@ -1197,6 +1254,7 @@ root.addEventListener('click',e=>{
   if(b.dataset.qdone){showDone[b.dataset.qdone]=!showDone[b.dataset.qdone];render();return}
   if(b.dataset.del!==undefined){draft.splice(+b.dataset.del,1);renderDay();return}
   const act=b.dataset.act,wd=WD[wdIdx(sel)];
+  if(act==='theme'){setTheme(isDay()?'night':'day');return}
   if(act==='logout'){KEY='';saveLocal();showKey(false)}
   else if(act==='newhabit')habitSheet(null);
   else if(act==='newact')actSheet(null);
@@ -1216,11 +1274,12 @@ root.addEventListener('input',e=>{const el=e.target;if(editing&&el.dataset.j!==u
 root.addEventListener('change',e=>{const el=e.target;if(editing&&el.dataset.j!==undefined)draft[+el.dataset.j][el.dataset.f]=el.value});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sheetOpen())closeSheet()});
 setInterval(()=>{if((KEY||DEMO)&&!editing&&!sheetOpen()&&tab==='day'&&sel===today())renderDay()},60000);
+setInterval(()=>{if(THEME==='auto'){const d=isDay();if(d!==document.getElementById('jp').classList.contains('day')&&!editing&&!sheetOpen())render()}},300000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&KEY&&!editing&&!sheetOpen())pull()});
 window.addEventListener('online',()=>{if(KEY)queue.length?flush():pull()});
 
 /* ================= запуск ================= */
-loadLocal();
+loadLocal();applyTheme();
 if(DEMO){showApp();pull()}
 else if(!KEY)showKey(false);
 else{showApp();pull()}

@@ -41,11 +41,13 @@ function adopt(st){
 try{const v=localStorage.getItem("hifz-view");if(["today","learners","mushaf","maps"].includes(v))ui.view=v;}catch(e){}
 const init=API.get();
 if(init===undefined)render();else adopt(init);
-return{adopt,render,status:()=>setStatus(API.note?API.note():"")};
+return{adopt,render,status:()=>setStatus(API.note?API.note():""),retheme:()=>{if(ui.view==="maps"&&ui.map)openMap(ui.map)}};
 }
 
-let inst=null;
+let inst=null,hostEl=null,API0=null;
+function theme(t){if(hostEl)hostEl.classList.toggle("day",t==="day");if(inst)inst.retheme();}
 function mount(host,api){
+  hostEl=host;API0=api;host.classList.toggle("day",!!(api.theme&&api.theme()==="day"));
   if(!document.getElementById("jp-hz-fonts")){
     const l=document.createElement("link");l.id="jp-hz-fonts";l.rel="stylesheet";
     l.href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Amiri:wght@400;700&display=swap";
@@ -59,5 +61,5 @@ function mount(host,api){
 }
 function update(st){if(inst)inst.adopt(st);}
 function status(){if(inst)inst.status();}
-window.JPHifz={mount,update,status,version:"@@VERSION@@"};
+window.JPHifz={mount,update,status,theme,version:"@@VERSION@@"};
 })();
