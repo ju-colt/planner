@@ -141,6 +141,9 @@ def build_site():
     page = page.replace("var HIFZ_SEED = null; /*@@HIFZ_SEED@@*/", "var HIFZ_SEED = null;")
     assert '@@' not in page
     write(P('docs/index.html'), SITE_HEAD + page + SITE_TAIL)
+    import shutil
+    if os.path.isdir(P('src/assets')):
+        shutil.copytree(P('src/assets'), P('docs/assets'), dirs_exist_ok=True)
     for name in ('hifz.js', 'hifz-maps.js'):
         write(P('docs/hifz/' + name), read(P('hifz/' + name)))
     write(P('docs/sw.js'), SW)
