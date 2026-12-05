@@ -27,7 +27,7 @@ body{background:#150C0C}
 #jp .wrap{max-width:1040px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top,0px)) 0 calc(110px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:16px}
 
 /* ---- заголовок ---- */
-#jp .hd{display:flex;flex-direction:column;gap:4px}
+#jp .hd{display:flex;flex-direction:column;gap:4px;margin-bottom:16px}
 #jp .hd-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
 #jp .hd-top .linkh{white-space:nowrap}
 #jp .hand{font-family:var(--f-head);font-size:32px;color:#CFC3AF;-webkit-text-stroke:.4px currentColor;line-height:1.1;word-spacing:.18em}
@@ -277,7 +277,7 @@ body{background:#150C0C}
 #jp .col header b{font-size:16px;font-weight:700;display:flex;align-items:center;gap:8px}
 #jp .col header b::before{content:"";width:10px;height:10px;border-radius:3px;background:var(--lc);flex:none}
 #jp .col header span{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
-#jp .col.imp{background:linear-gradient(165deg,#CDAE70,#9A7A42);border-color:transparent;color:#150C0C;box-shadow:0 16px 30px -18px rgba(184,151,90,.55)}
+#jp .col.imp{background:#C2A266;border-color:transparent;color:#150C0C;box-shadow:0 16px 30px -18px rgba(184,151,90,.55)}
 #jp .col.imp header b::before{display:none}
 #jp .col.imp header span{color:rgba(21,12,12,.6)}
 #jp .addt{border:0;background:none;padding:6px 0;display:flex;align-items:center;gap:9px;color:var(--muted);font-size:14.5px;text-align:left}
@@ -453,6 +453,22 @@ body.jp-day{background:#F4EEE2}
 #jp.day .buyr .cb{border-color:rgba(42,26,22,.45)}
 #jp.day .buyr .cb.on{background:#4A362A;border-color:#4A362A}
 #jp.day .nwarn{color:#B4552E}
+
+/* ---- 5 дек: дневная тема — читаемость ---- */
+#jp.day .col.imp{background:#8C6E3B;color:#FBF8F1}
+#jp.day .col.imp header b,#jp.day .col.imp .qi .qt,#jp.day .col.imp .cdone h5,#jp.day .col.imp .qmore{color:#FBF8F1}
+#jp.day .col.imp header span,#jp.day .col.imp .addt{color:rgba(251,248,241,.78)}
+#jp.day .col.imp .cb{border-color:rgba(251,248,241,.7)}
+#jp.day .col.imp .cb.on{background:#FBF8F1;border-color:#FBF8F1}
+#jp.day .col.imp .cb.on svg path{stroke:#8C6E3B}
+#jp.day .col.imp .cdone{border-top-color:rgba(251,248,241,.25)}
+#jp.day .col:not(.imp) .qi .qt,#jp.day .col:not(.imp) header b{color:#2A1A16}
+#jp.day .col:not(.imp) .qmore{color:#9A7A42}
+#jp.day .btn.pri,#jp.day .fab,#jp.day .wrate,#jp.day .seg .cnt{color:#FBF8F1}
+#jp.day .btn.pri{background:#8C6E3B;border-color:#8C6E3B}
+#jp.day .wrate,#jp.day .fab{background:#8C6E3B}
+#jp.day .wheel text{paint-order:stroke;stroke:rgba(251,248,241,.9);stroke-width:3.5px;stroke-linejoin:round}
+#jp.day .wheel text.in{stroke:rgba(42,26,22,.35)}
 </style>
 
 <div id="jp">
@@ -466,7 +482,7 @@ body.jp-day{background:#F4EEE2}
 
   <div class="wrap" id="jp-app" hidden>
     <div id="jp-view"></div>
-    <footer class="foot"><span id="jp-status"></span><button class="linkbtn" data-act="logout" id="jp-logout">Сменить ключ</button><span style="width:100%;font-size:11.5px;opacity:.6">версия от 5 декабря · блокнот и календарь</span></footer>
+    <footer class="foot"><span id="jp-status"></span><button class="linkbtn" data-act="logout" id="jp-logout">Сменить ключ</button><span style="width:100%;font-size:11.5px;opacity:.6">версия от 5 декабря · карты 30 джуза</span></footer>
   </div>
 
   <nav class="tabbar" id="jp-tabbar" hidden aria-label="Разделы">
