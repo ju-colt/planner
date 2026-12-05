@@ -5,10 +5,10 @@
 <style>
 /* Old money: фон wood brown, пергамент, золото, лесной, тарниш, нэви, архив, антик-голд. Заголовки — Venski Sad, текст — Steppe. */
 #jp{
-  --bg:#130F0C; --surface:#211510; --surface2:#2B1C14; --ink:#F0E9DA; --muted:#A89B87; --line:rgba(240,233,218,.12);
+  --bg:#130F0C; --surface:#25140C; --surface2:#2F1C12; --ink:#F0E9DA; --muted:#A89B87; --line:rgba(240,233,218,.12);
   --gold:#B8975A; --gold-l:#D4B57C; --champ:#EACEAA; --wood:#150C0C; --cream:#F0E9DA;
-  --c-hifz:#4A0D10; --c-quran:#4A0D10; --c-ar:#7A4220; --c-en:#665A43; --c-zad:#8F7F60; --c-work:#6A1A1E;
-  --c-sara:#9A5F35; --c-sport:#B3A27F; --c-onco:#3A2418; --c-home:#4A2E1E; --c-lesson:#D6C7AC; --c-rest:#3A2A20;
+  --c-hifz:#2E0607; --c-quran:#2E0607; --c-ar:#66391C; --c-en:#66391C; --c-zad:#66391C; --c-work:#877658;
+  --c-sara:#25140C; --c-sport:#877658; --c-onco:#66391C; --c-home:#25140C; --c-lesson:#CAB99D; --c-rest:#25140C;
   --f-body:"JP Steppe", "Helvetica Neue", system-ui, -apple-system, sans-serif;
   --f-head:"JP Venski", "Snell Roundhand", "Apple Chancery", cursive;
   --f-ar:"Noto Naskh Arabic", "Geeza Pro", serif;
@@ -174,7 +174,7 @@ body{background:#130F0C}
 #jp .qi.done .qt{opacity:.55;text-decoration:line-through}
 #jp .qempty{flex:1;display:grid;place-items:center;text-align:center;white-space:nowrap;font-family:var(--f-head);font-size:34px;opacity:.85;-webkit-text-stroke:.5px currentColor;min-height:80px;word-spacing:.18em}
 #jp .qmore{border:0;background:none;padding:4px 0 0;font-family:var(--f-head);font-size:28px;-webkit-text-stroke:.4px currentColor;color:var(--champ);opacity:.85;text-align:left;word-spacing:.18em}
-#jp .q1{--qc:#6A1A1E} #jp .q2{--qc:#665A43} #jp .q3{--qc:#7A4220} #jp .q4{--qc:#B8975A}
+#jp .q1{--qc:#2E0607} #jp .q2{--qc:#877658} #jp .q3{--qc:#66391C} #jp .q4{--qc:#CAB99D}
 #jp .q.q4,#jp .q.q4 .qi .qt,#jp .q.q4 .qmore{color:#150C0C}
 #jp .q.q4 .cb{border-color:rgba(21,12,12,.65)}
 #jp .q.q4 .cb.on{background:#150C0C;border-color:#150C0C}
@@ -277,7 +277,7 @@ body{background:#130F0C}
 #jp .col header b{font-size:16px;font-weight:700;display:flex;align-items:center;gap:8px}
 #jp .col header b::before{content:"";width:10px;height:10px;border-radius:3px;background:var(--lc);flex:none}
 #jp .col header span{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
-#jp .col.imp{background:#C2A266;border-color:transparent;color:#150C0C;box-shadow:0 16px 30px -18px rgba(184,151,90,.55)}
+#jp .col.imp{background:#CAB99D;border-color:transparent;color:#150C0C;box-shadow:0 16px 30px -18px rgba(184,151,90,.55)}
 #jp .col.imp header b::before{display:none}
 #jp .col.imp header span{color:rgba(21,12,12,.6)}
 #jp .addt{border:0;background:none;padding:6px 0;display:flex;align-items:center;gap:9px;color:var(--muted);font-size:14.5px;text-align:left}
@@ -470,9 +470,10 @@ body.jp-day{background:#F4EEE2}
 #jp.day .wheel text{paint-order:stroke;stroke:rgba(251,248,241,.9);stroke-width:3.5px;stroke-linejoin:round}
 #jp.day .wheel text.in{stroke:rgba(42,26,22,.35)}
 
-/* ---- 5 дек: ровный фон, палитра «особняк» ---- */
+/* ---- 5 дек: ровный фон, шесть цветов с референса ---- */
 #jp::before,#jp.day::before{display:none}
-#jp:not(.day) .fb,#jp:not(.day) .gb:not(.rest),#jp:not(.day) .hrow{box-shadow:inset 0 0 0 1px rgba(237,230,214,.07),0 10px 22px -18px rgba(0,0,0,.9)}
+#jp:not(.day) .fb,#jp:not(.day) .gb:not(.rest),#jp:not(.day) .hrow,#jp:not(.day) .q{box-shadow:inset 0 0 0 1px rgba(202,185,157,.16),0 10px 22px -18px rgba(0,0,0,.9)}
+#jp:not(.day) .wheel text{paint-order:stroke;stroke:rgba(19,15,12,.8);stroke-width:3px;stroke-linejoin:round}
 </style>
 
 <div id="jp">
@@ -486,7 +487,7 @@ body.jp-day{background:#F4EEE2}
 
   <div class="wrap" id="jp-app" hidden>
     <div id="jp-view"></div>
-    <footer class="foot"><span id="jp-status"></span><button class="linkbtn" data-act="logout" id="jp-logout">Сменить ключ</button><span style="width:100%;font-size:11.5px;opacity:.6">версия от 5 декабря · палитра «особняк»</span></footer>
+    <footer class="foot"><span id="jp-status"></span><button class="linkbtn" data-act="logout" id="jp-logout">Сменить ключ</button><span style="width:100%;font-size:11.5px;opacity:.6">версия от 5 декабря · шесть цветов с референса</span></footer>
   </div>
 
   <nav class="tabbar" id="jp-tabbar" hidden aria-label="Разделы">
@@ -528,8 +529,9 @@ const HCOL=['#695718','#2E3D2F','#2B3A55','#5E1F1A','#85431E','#746B55','#4A362A
 const HICONS=['💧','📖','🗣️','✍️','🏃‍♀️','🧘‍♀️','🍎','🥗','🌙','☀️','📿','🧠','🎧','🧴','🛏️','🚶‍♀️','🧹','🎨','📝','☕','🌿','💊','📚','🤲'];
 const OLDCOL={'#8A4F55':'#5E1F1A','#7A4A4F':'#5E1F1A','#B98A89':'#85431E','#93596A':'#85431E','#56657F':'#2B3A55','#4E5D7E':'#2B3A55','#8794A8':'#2B3A55','#5E6B88':'#2B3A55','#5A5E3A':'#2E3D2F','#565B37':'#2E3D2F','#8D916C':'#695718','#6B6F48':'#695718','#B39C7A':'#746B55','#7C7A6E':'#746B55','#4A2E27':'#4A362A','#7A573F':'#4A362A'};
 const PAL5={"#2E3D2F": "#4A0D10", "#27281B": "#3A2418", "#695718": "#7A4220", "#8C8B6E": "#B3A27F", "#2B3A55": "#665A43", "#1C2433": "#3A2418", "#4E5D7E": "#665A43", "#746B55": "#8F7F60", "#5C5646": "#3A2418", "#5E1F1A": "#6A1A1E", "#85431E": "#9A5F35", "#4A362A": "#4A2E1E"};
-const recol=c=>{c=OLDCOL[c]||c;return PAL5[c]||c};
-const hcol=c=>recol(c)||'#7A4220';
+const PAL6={"#4A0D10": "#2E0607", "#6A1A1E": "#2E0607", "#7A4220": "#66391C", "#9A5F35": "#66391C", "#665A43": "#877658", "#8F7F60": "#877658", "#B3A27F": "#877658", "#D6C7AC": "#CAB99D", "#3A2418": "#25140C", "#4A2E1E": "#25140C", "#B8975A": "#CAB99D", "#EACEAA": "#CAB99D", "#3A2A20": "#25140C"};
+const recol=c=>{c=OLDCOL[c]||c;c=PAL5[c]||c;return PAL6[c]||c};
+const hcol=c=>recol(c)||'#66391C';
 const UNITS=['раз','мин','мл','стр.','ч','шагов'];
 const CHECK='<svg viewBox="0 0 16 16" fill="none" stroke="#150C0C" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3.2 3.2L13 4.8"/></svg>';
 const CLOCK='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="8" cy="8" r="6.2"/><path d="M8 4.6V8l2.3 1.5" stroke-linecap="round"/></svg>';
@@ -935,12 +937,12 @@ function taskSheet(id,q0,l0,pre){
 }
 
 /* ================= категории: имена и цвета ================= */
-const CAT_DEF={hifz:'#4A0D10',quran:'#4A0D10',ar:'#7A4220',en:'#665A43',zad:'#8F7F60',work:'#6A1A1E',sara:'#9A5F35',sport:'#B3A27F',onco:'#3A2418',home:'#4A2E1E',lesson:'#D6C7AC'};
-const PAL=['#4A0D10','#6A1A1E','#7A4220','#9A5F35','#3A2418','#4A2E1E','#665A43','#8F7F60','#B3A27F','#D6C7AC','#B8975A','#EACEAA'];
+const CAT_DEF={hifz:'#2E0607',quran:'#2E0607',ar:'#66391C',en:'#66391C',zad:'#66391C',work:'#877658',sara:'#25140C',sport:'#877658',onco:'#66391C',home:'#25140C',lesson:'#CAB99D'};
+const PAL=['#2E0607','#66391C','#877658','#CAB99D','#25140C'];
 const WD_P=['понедельникам','вторникам','средам','четвергам','пятницам','субботам','воскресеньям'];
 const cov=()=>(S.tpl&&S.tpl._cats)||{};
 const cname=k=>(cov()[k]&&cov()[k].name)||CATS[k]||k;
-const ccolor=k=>recol(cov()[k]&&cov()[k].color)||CAT_DEF[k]||'#3A2A20';
+const ccolor=k=>recol(cov()[k]&&cov()[k].color)||CAT_DEF[k]||'#25140C';
 function isLight(c){const n=parseInt(String(c).slice(1),16);if(isNaN(n))return false;return ((n>>16&255)*0.299+(n>>8&255)*0.587+(n&255)*0.114)/255>0.55}
 function applyCats(){
   let css='';
@@ -1087,8 +1089,8 @@ function itemSheet(id){
 }
 
 /* ================= сферы жизни и списки задач ================= */
-const SPH=[{k:'vera',n:'Ислам',c:'#4A0D10'},{k:'study',n:'Учёба',c:'#7A4220'},{k:'work',n:'Работа',c:'#6A1A1E'},{k:'family',n:'Семья',c:'#9A5F35'},
-  {k:'body',n:'Спорт',c:'#665A43'},{k:'home',n:'Дом',c:'#4A2E1E'},{k:'rest',n:'Отдых',c:'#8F7F60'}];
+const SPH=[{k:'vera',n:'Ислам',c:'#2E0607'},{k:'study',n:'Учёба',c:'#66391C'},{k:'work',n:'Работа',c:'#877658'},{k:'family',n:'Семья',c:'#CAB99D'},
+  {k:'body',n:'Спорт',c:'#877658'},{k:'home',n:'Дом',c:'#25140C'},{k:'rest',n:'Отдых',c:'#66391C'}];
 const SPHK=Object.fromEntries(SPH.map(s=>[s.k,s]));
 const CAT_SPH={hifz:'vera',quran:'vera',ar:'study',en:'study',zad:'study',onco:'study',lesson:'study',work:'work',sara:'family',sport:'body',home:'home'};
 const DEF_LISTS=[{id:'saudi',n:'Поездка в Саудию',sp:'rest',row:'top'},{id:'remont',n:'Ремонт квартиры',sp:'home',row:'top'},
@@ -1100,7 +1102,7 @@ const sphK=k=>k==='self'?'rest':k;
 const MS2=['янв','фев','мар','апр','мая','июн','июл','авг','сен','окт','ноя','дек'];
 const lists=()=>(S.tpl._lists&&S.tpl._lists.length)?S.tpl._lists:DEF_LISTS;
 const listOf=id=>lists().find(l=>l.id===id);
-const sphColor=k=>(SPHK[k]||{}).c||'#8F7F60';
+const sphColor=k=>(SPHK[k]||{}).c||'#877658';
 function itemSphere(x){if(x.sp)return sphK(x.sp);const o=cov()[x.c];if(o&&o.sp)return sphK(o.sp);if(x.c==='lesson'&&/хифз|коран/i.test(x.t))return 'vera';return CAT_SPH[x.c]||null}
 function habitSphere(h){if(h.sphere)return sphK(h.sphere);const n=String(h.name||'').toLowerCase();
   if(/коран|хифз|намаз|дуа|зикр|тасбих/.test(n))return 'vera';if(/вод|спорт|трен|шаг|сон|зарядк|растяж|йог|пилатес/.test(n))return 'body';
