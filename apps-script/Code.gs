@@ -1,5 +1,5 @@
 /**
- * Планер Джу — база данных в Google Таблице (версия 4: расписание, привычки, задачи по сферам, баланс, хифз).
+ * Планер Джу — база данных в Google Таблице (версия 5: расписание, привычки, задачи по сферам, баланс, хифз, блокнот).
  * Вставь этот код в «Расширения → Apps Script» таблицы «Планер — данные»,
  * сохрани и обнови развертывание (инструкция — в чате).
  *
@@ -13,7 +13,8 @@ const SH = {
   tasks: { name: 'Задачи', head: ['ID', 'Задача', 'Квадрант', 'Квадрант (название)', 'Выполнено', 'Создано', 'Обновлено', 'Список', 'Выполнено когда'] },
   habits: { name: 'Привычки', head: ['ID', 'Название', 'Значок', 'Цвет', 'Цель', 'Ед.', 'За нажатие', 'Время суток', 'Дни', 'Начало', 'Архив', 'Обновлено', 'Сфера'] },
   hlog: { name: 'Журнал привычек', head: ['Дата', 'ID', 'Привычка', 'Значение', 'Цель', 'Обновлено'] },
-  hifz: { name: 'Хифз' }
+  hifz: { name: 'Хифз' },
+  notes: { name: 'Блокнот' }
 };
 const QNAMES = { 1: 'Срочно и важно', 2: 'Не срочно, но важно', 3: 'Срочно, но не важно', 4: 'Не срочно и не важно' };
 const WDN = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
@@ -32,7 +33,7 @@ function handle_(p) {
     switch (p.action) {
       case 'ping': return out_({ ok: true });
       case 'load':
-        return out_({ ok: true, done: loadDone_(), template: loadTpl_(), tasks: loadTasks_(), habits: loadHabits_(), hlog: loadHlog_(), hifz: loadHifz_(), v: 4 });
+        return out_({ ok: true, done: loadDone_(), template: loadTpl_(), tasks: loadTasks_(), habits: loadHabits_(), hlog: loadHlog_(), hifz: loadHifz_(), notes: loadDoc_(SH.notes), v: 5 });
       case 'toggle': withLock_(function () { setDone_(p); }); break;
       case 'template': withLock_(function () { saveTpl_(p.template); }); break;
       case 'task_save': withLock_(function () { saveTask_(p.task); }); break;
@@ -41,6 +42,7 @@ function handle_(p) {
       case 'habit_delete': withLock_(function () { deleteRow_(SH.habits, [String(p.id)]); }); break;
       case 'hlog_set': withLock_(function () { setHlog_(p); }); break;
       case 'hifz_set': withLock_(function () { saveHifz_(p.state); }); break;
+      case 'notes_set': withLock_(function () { saveDoc_(SH.notes, p.state, 'notes'); }); break;
       default: return out_({ ok: false, error: 'bad_action' });
     }
     return out_({ ok: true });
@@ -180,8 +182,8 @@ function setup() {
  * Журнал хифза хранится как JSON в столбце A листа «Хифз».
  * В одну ячейку помещается до 50 000 знаков, поэтому длинный журнал режется на куски по строкам. */
 const HIFZ_CHUNK = 45000;
-function loadHifz_() {
-  const sh = sheet_(SH.hifz), n = sh.getLastRow();
+function loadDoc_(def) {
+  const sh = sheet_(def), n = sh.getLastRow();
   if (n < 1) return null;
   const parts = sh.getRange(1, 1, n, 1).getValues().map(function (r) { return String(r[0] || ''); });
   const end = parts.indexOf('#END');
@@ -189,12 +191,14 @@ function loadHifz_() {
   if (!txt) return null;
   try { return JSON.parse(txt); } catch (err) { return null; }
 }
-function saveHifz_(state) {
-  if (!state || typeof state !== 'object' || !state.learners) throw new Error('bad_input');
-  const sh = sheet_(SH.hifz), txt = JSON.stringify(state), rows = [];
+function saveDoc_(def, state, mustHave) {
+  if (!state || typeof state !== 'object' || (mustHave && !state[mustHave])) throw new Error('bad_input');
+  const sh = sheet_(def), txt = JSON.stringify(state), rows = [];
   for (let i = 0; i < txt.length; i += HIFZ_CHUNK) rows.push([txt.slice(i, i + HIFZ_CHUNK)]);
   rows.push(['#END']);
-  rows.push(['Здесь планер хранит журнал хифза (служебные данные, не редактируй вручную).']);
+  rows.push(['Здесь планер хранит свои данные (служебный лист, не редактируй вручную).']);
   sh.clearContents();
   sh.getRange(1, 1, rows.length, 1).setNumberFormat('@').setValues(rows);
 }
+function loadHifz_() { return loadDoc_(SH.hifz); }
+function saveHifz_(state) { saveDoc_(SH.hifz, state, 'learners'); }
