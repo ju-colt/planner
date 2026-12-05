@@ -23,7 +23,7 @@
 #jp{
   --bg:#130F0C; --surface:#25140C; --surface2:#2F1C12; --ink:#F0E9DA; --muted:#A89B87; --line:rgba(240,233,218,.12);
   --gold:#B8975A; --gold-l:#D4B57C; --champ:#EACEAA; --wood:#150C0C; --cream:#F0E9DA;
-  --c-hifz:#2E0607; --c-quran:#2E0607; --c-ar:#66391C; --c-en:#66391C; --c-zad:#66391C; --c-work:#877658;
+  --c-hifz:#4C4530; --c-quran:#4C4530; --c-ar:#66391C; --c-en:#66391C; --c-zad:#66391C; --c-work:#877658;
   --c-sara:#25140C; --c-sport:#877658; --c-onco:#66391C; --c-home:#25140C; --c-lesson:#CAB99D; --c-rest:#25140C;
   --f-body:"JP Steppe", "Helvetica Neue", system-ui, -apple-system, sans-serif;
   --f-head:"JP Aquiline","JP Venski", "Snell Roundhand", "Apple Chancery", cursive;
@@ -190,7 +190,7 @@ body{background:#130F0C}
 #jp .qi.done .qt{opacity:.55;text-decoration:line-through}
 #jp .qempty{flex:1;display:grid;place-items:center;text-align:center;white-space:nowrap;font-family:var(--f-head);font-size:34px;opacity:.85;-webkit-text-stroke:.5px currentColor;min-height:80px;word-spacing:.18em}
 #jp .qmore{border:0;background:none;padding:4px 0 0;font-family:var(--f-head);font-size:28px;-webkit-text-stroke:.4px currentColor;color:var(--champ);opacity:.85;text-align:left;word-spacing:.18em}
-#jp .q1{--qc:#2E0607} #jp .q2{--qc:#877658} #jp .q3{--qc:#66391C} #jp .q4{--qc:#CAB99D}
+#jp .q1{--qc:#4C4530} #jp .q2{--qc:#877658} #jp .q3{--qc:#66391C} #jp .q4{--qc:#CAB99D}
 #jp .q.q4,#jp .q.q4 .qi .qt,#jp .q.q4 .qmore{color:#150C0C}
 #jp .q.q4 .cb{border-color:rgba(21,12,12,.65)}
 #jp .q.q4 .cb.on{background:#150C0C;border-color:#150C0C}
@@ -635,7 +635,7 @@ body:not(.jp-day){background:#3C2A1E url(assets/paper-cognac.jpg) 0 0/320px auto
       <span class="flbl" data-for="notes" style="--i:5;--x:66%" aria-hidden="true">Блокнот</span>
     </nav>
     <div id="jp-view"></div>
-    <footer class="foot"><span id="jp-status"></span><button class="linkbtn" data-act="logout" id="jp-logout">Сменить ключ</button><span style="width:100%;font-size:11.5px;opacity:.6">версия от 5 декабря · коньячная бумага</span></footer>
+    <footer class="foot"><span id="jp-status"></span><button class="linkbtn" data-act="logout" id="jp-logout">Сменить ключ</button><span style="width:100%;font-size:11.5px;opacity:.6">версия от 5 декабря · олив вельвет</span></footer>
   </div>
 
   <button class="fab" id="jp-fab" hidden aria-label="Добавить">+</button>
@@ -669,8 +669,8 @@ const HCOL=['#695718','#2E3D2F','#2B3A55','#5E1F1A','#85431E','#746B55','#4A362A
 const HICONS=['💧','📖','🗣️','✍️','🏃‍♀️','🧘‍♀️','🍎','🥗','🌙','☀️','📿','🧠','🎧','🧴','🛏️','🚶‍♀️','🧹','🎨','📝','☕','🌿','💊','📚','🤲'];
 const OLDCOL={'#8A4F55':'#5E1F1A','#7A4A4F':'#5E1F1A','#B98A89':'#85431E','#93596A':'#85431E','#56657F':'#2B3A55','#4E5D7E':'#2B3A55','#8794A8':'#2B3A55','#5E6B88':'#2B3A55','#5A5E3A':'#2E3D2F','#565B37':'#2E3D2F','#8D916C':'#695718','#6B6F48':'#695718','#B39C7A':'#746B55','#7C7A6E':'#746B55','#4A2E27':'#4A362A','#7A573F':'#4A362A'};
 const PAL5={"#2E3D2F": "#4A0D10", "#27281B": "#3A2418", "#695718": "#7A4220", "#8C8B6E": "#B3A27F", "#2B3A55": "#665A43", "#1C2433": "#3A2418", "#4E5D7E": "#665A43", "#746B55": "#8F7F60", "#5C5646": "#3A2418", "#5E1F1A": "#6A1A1E", "#85431E": "#9A5F35", "#4A362A": "#4A2E1E"};
-const PAL6={"#4A0D10": "#2E0607", "#6A1A1E": "#2E0607", "#7A4220": "#66391C", "#9A5F35": "#66391C", "#665A43": "#877658", "#8F7F60": "#877658", "#B3A27F": "#877658", "#D6C7AC": "#CAB99D", "#3A2418": "#25140C", "#4A2E1E": "#25140C", "#B8975A": "#CAB99D", "#EACEAA": "#CAB99D", "#3A2A20": "#25140C"};
-const recol=c=>{c=OLDCOL[c]||c;c=PAL5[c]||c;return PAL6[c]||c};
+const PAL6={"#4A0D10": "#4C4530", "#6A1A1E": "#4C4530", "#7A4220": "#66391C", "#9A5F35": "#66391C", "#665A43": "#877658", "#8F7F60": "#877658", "#B3A27F": "#877658", "#D6C7AC": "#CAB99D", "#3A2418": "#25140C", "#4A2E1E": "#25140C", "#B8975A": "#CAB99D", "#EACEAA": "#CAB99D", "#3A2A20": "#25140C"};
+const recol=c=>{c=OLDCOL[c]||c;c=PAL5[c]||c;c=PAL6[c]||c;return c==='#2E0607'?'#4C4530':c};
 const hcol=c=>recol(c)||'#66391C';
 const UNITS=['раз','мин','мл','стр.','ч','шагов'];
 const CHECK='<svg viewBox="0 0 16 16" fill="none" stroke="#150C0C" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3.2 3.2L13 4.8"/></svg>';
@@ -1077,8 +1077,8 @@ function taskSheet(id,q0,l0,pre){
 }
 
 /* ================= категории: имена и цвета ================= */
-const CAT_DEF={hifz:'#2E0607',quran:'#2E0607',ar:'#66391C',en:'#66391C',zad:'#66391C',work:'#877658',sara:'#25140C',sport:'#877658',onco:'#66391C',home:'#25140C',lesson:'#CAB99D'};
-const PAL=['#2E0607','#66391C','#877658','#CAB99D','#25140C'];
+const CAT_DEF={hifz:'#4C4530',quran:'#4C4530',ar:'#66391C',en:'#66391C',zad:'#66391C',work:'#877658',sara:'#25140C',sport:'#877658',onco:'#66391C',home:'#25140C',lesson:'#CAB99D'};
+const PAL=['#4C4530','#66391C','#877658','#CAB99D','#25140C'];
 const WD_P=['понедельникам','вторникам','средам','четвергам','пятницам','субботам','воскресеньям'];
 const cov=()=>(S.tpl&&S.tpl._cats)||{};
 const cname=k=>(cov()[k]&&cov()[k].name)||CATS[k]||k;
@@ -1241,7 +1241,7 @@ function itemSheet(id){
 }
 
 /* ================= сферы жизни и списки задач ================= */
-const SPH=[{k:'vera',n:'Ислам',c:'#2E0607'},{k:'study',n:'Учёба',c:'#66391C'},{k:'work',n:'Работа',c:'#877658'},{k:'family',n:'Семья',c:'#CAB99D'},
+const SPH=[{k:'vera',n:'Ислам',c:'#4C4530'},{k:'study',n:'Учёба',c:'#66391C'},{k:'work',n:'Работа',c:'#877658'},{k:'family',n:'Семья',c:'#CAB99D'},
   {k:'body',n:'Спорт',c:'#877658'},{k:'home',n:'Дом',c:'#25140C'},{k:'rest',n:'Отдых',c:'#66391C'}];
 const SPHK=Object.fromEntries(SPH.map(s=>[s.k,s]));
 const CAT_SPH={hifz:'vera',quran:'vera',ar:'study',en:'study',zad:'study',onco:'study',lesson:'study',work:'work',sara:'family',sport:'body',home:'home'};
