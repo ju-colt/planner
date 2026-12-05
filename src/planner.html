@@ -591,6 +591,12 @@ body:not(.jp-day){background:#1B1510 url(assets/paper-dark.jpg) 0 0/320px auto!i
 /* ---- 5 дек, 18:49: ночной фон — та же коньячная бумага, что вкладки ---- */
 #jp:not(.day){background:#3C2A1E url(assets/paper-cognac.jpg) 0 0/320px auto;--surface:rgba(27,18,12,.45);--surface2:rgba(27,18,12,.55);--line:rgba(237,230,214,.13)}
 body:not(.jp-day){background:#3C2A1E url(assets/paper-cognac.jpg) 0 0/320px auto!important}
+
+/* ---- 5 дек, 20:40: низ страницы — только если что-то не так ---- */
+#jp .foot{display:none}
+#jp .foot:has(#jp-status.err){display:flex}
+#jp .foot #jp-logout,#jp .foot>span[style]{display:none}
+#jp .keycard{padding:16px 18px;display:flex;flex-direction:column;gap:12px;align-items:flex-start}
 </style>
 
 <div id="jp">
@@ -619,7 +625,7 @@ body:not(.jp-day){background:#3C2A1E url(assets/paper-cognac.jpg) 0 0/320px auto
       <span class="flbl" data-for="notes" style="--i:5;--x:66%" aria-hidden="true">Блокнот</span>
     </nav>
     <div id="jp-view"></div>
-    <footer class="foot"><span id="jp-status"></span><button class="linkbtn" data-act="logout" id="jp-logout">Сменить ключ</button><span style="width:100%;font-size:11.5px;opacity:.6">версия от 5 декабря · хифз в новом стиле</span></footer>
+    <footer class="foot"><span id="jp-status"></span><button class="linkbtn" data-act="logout" id="jp-logout">Сменить ключ</button><span style="width:100%;font-size:11.5px;opacity:.6">версия от 5 декабря · чистый низ</span></footer>
   </div>
 
   <button class="fab" id="jp-fab" hidden aria-label="Добавить">+</button>
@@ -1111,6 +1117,7 @@ function renderRef(){
     '<p><b>Цвет</b> — в «Категориях»: поменяешь один раз, и перекрасятся все такие блоки.</p>'+
     '<p><b>Задачу в матрице</b> — нажми на её текст и выбери другой квадрант.</p>'+
     '<p><b>Привычку</b> — нажми на её название во вкладке «Привычки» или здесь.</p></div></div>';
+  html+='<div class="rsec"><div class="rh"><h4>Доступ</h4></div><div class="card keycard"><p class="lead" style="margin:0">Ключ — пароль из скрипта таблицы. Нужен один раз на каждом устройстве.</p><div><button class="btn" data-act="logout">Сменить ключ</button></div></div></div>';
   $('#jp-view').innerHTML=html;
 }
 function catChips(cur){

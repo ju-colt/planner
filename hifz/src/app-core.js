@@ -183,7 +183,7 @@ function learnerToday(id){
   const mur=Object.keys(l.mur||{}).map(Number).sort((a,b)=>b-a);
   const wAy=Object.keys(l.weakAy||{}).map(Number).sort((a,b)=>b-a);
   const repDone=!!d.rep, got=d.got||[];
-  let h=`<section class="learner"><div class="lhead"><h2>${esc(l.name)}</h2><small>${esc(l.note||"")}</small></div><div class="card">`;
+  let h=`<section class="learner"><div class="lhead"><h2>${esc(l.name)}</h2></div><div class="card">`;
   if(rest)h+=`<div class="callout rest">Пятница: без нового отрывка. Повтори выученное и пройди слабые места.</div>`;
   else if(lesson&&l.lessonLabel){
     const since=lastLessonGot(l,k);
@@ -330,6 +330,7 @@ function suraInfo(id){
 }
 
 function viewLearners(){
+  if(!ui.learner&&ids().length===1)ui.learner=ids()[0];
   if(!ui.learner){
     return `<div class="list">${ids().map(id=>{const l=L(id),t=l.task,a=totalAyahs(l);
       return `<button class="card lcard" data-act="learner" data-id="${id}"><div class="row"><h2>${esc(l.name)}</h2><span class="note">${a} аятов · ${fullSuras(l)} сур${Object.keys(l.mur||{}).length?` · мураджаа: ${Object.keys(l.mur).length}`:""}</span></div>
@@ -340,7 +341,7 @@ function viewLearners(){
   const scA=scopeAyahs(l),inScope=sc.reduce((n,s)=>n+countR(l.learned[s]),0);
   let cells="";for(const s of scopeOf(l))cells+=`<button class="cell ${statusOf(l,s)}${(l.mur||{})[s]?" mur":(l.weak[s]||weakAyCount(l,s))?" weakc":""}${ui.sel[id]===s?" sel":""}" data-act="sel" data-id="${id}" data-s="${s}" aria-label="${s}. ${esc(S(s).ru)}">${s}</button>`;
   let legend="";for(let j=1;j<=30;j++)legend+=`<span style="background:${juzColor(j)}">${j}</span>`;
-  return `<button class="link back" data-act="learners">← Все</button>
+  return `${ids().length>1?`<button class="link back" data-act="learners">← Все</button>`:""}
    <div class="row"><h2 style="font-size:28px">${esc(l.name)}</h2><div class="stats"><div class="stat"><b>${a}</b><span>аятов · ${(inScope/scA*100).toFixed(1).replace(".",",")}% ${l.scope==="juz30"?"30 джуза":"Корана"}</span></div><div class="stat"><b>${fullSuras(l)}</b><span>сур целиком</span></div></div></div>
    <div class="card"><div class="label">Учит сейчас</div>${taskBlock(id)}</div>
    <div class="card heart"><h3>Витраж хифза${l.scope==="juz30"?": 30 джуз":""}</h3>${heartSVG(id)}
