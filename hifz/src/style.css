@@ -172,3 +172,7 @@ select,input[type=number],input[type=text]{background:#F8F4EB;color:#150C0C;bord
 .sheet.mimg{background:#fff;padding:14px 12px 8px}
 .mimg img{display:block;width:100%;max-width:620px;height:auto;aspect-ratio:2600/4206;margin:0 auto;object-fit:contain}
 .mimg .pno{color:#76676C}
+/* 5 дек: перо Aquiline — с запасом по высоте, чтобы не наезжало */
+h1,h2,h3,.label,.task-title{line-height:1.45!important;padding-top:4px;margin-bottom:6px!important}
+h2+p,h2+.muted,h2+.hint{margin-top:6px}
+.stat b{font-family:inherit!important;font-weight:700}

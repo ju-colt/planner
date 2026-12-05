@@ -525,6 +525,52 @@ body.jp-day{background:#F4EEE2}
 #jp .fold:focus-visible{outline:2px solid #CAB99D;outline-offset:4px;border-radius:12px}
 #jp .fopen{margin-top:4px}
 #jp .fopen .col{min-height:0}
+
+/* ---- 5 дек, вечер: бумага, крупнее текст, без наездов ---- */
+#jp .files button{filter:drop-shadow(0 -3px 4px rgba(0,0,0,.22))}
+#jp h1{line-height:1.25;margin-bottom:10px;padding-top:12px}
+#jp .hd .note{margin-top:14px}
+#jp .hand{line-height:1.35;padding-top:4px}
+#jp .linkh{line-height:1.35}
+#jp .hd-links{display:flex;gap:22px;flex-wrap:wrap;margin:-2px 0 4px}
+#jp .hd-links .linkh{font-size:25px}
+#jp .hstreak{line-height:1.3;padding:4px 2px 6px}
+/* крупнее текст */
+#jp .fb b{font-size:18px}
+#jp .fb small{font-size:14px}
+#jp .ft{font-size:15px}
+#jp .hbody b{font-size:18.5px}
+#jp .hbody small{font-size:13px}
+#jp .qi .qt{font-size:16.5px}
+#jp .fr.rest .fb b{font-size:15.5px}
+/* дневная тема — бумага */
+body.jp-day{background:#EFE8DB url(assets/paper.jpg) 0 0/560px auto!important}
+#jp.day{background:#EFE8DB url(assets/paper.jpg) 0 0/560px auto;--surface:rgba(255,252,246,.42);--surface2:rgba(234,226,211,.7);--line:rgba(58,48,38,.16)}
+#jp.day .card{box-shadow:0 1px 0 rgba(255,255,255,.6) inset,0 10px 24px -20px rgba(58,48,38,.55);backdrop-filter:none}
+#jp.day .fb,#jp.day .gb:not(.rest),#jp.day .hrow,#jp.day .q{background-image:url(assets/paper.jpg);background-size:420px auto;background-blend-mode:multiply;box-shadow:inset 0 0 0 1px rgba(19,15,12,.08),0 6px 14px -10px rgba(58,48,38,.6);border-radius:10px}
+#jp.day .fr.rest .fb{background:transparent}
+#jp.day .wk .card,#jp.day .wcol{background:rgba(255,252,246,.42)}
+/* всё расписание */
+#jp .sched{display:flex;flex-direction:column;gap:6px;margin:6px 0 4px}
+#jp .seg.scope{display:flex;margin:0 0 12px}
+#jp .seg.scope button{flex:1}
+/* папки: надпись прямо на папке */
+#jp .fold .fl{background:none;box-shadow:none;padding:0 2px 2px;color:#EDE6D6;font-size:16px;font-weight:600;letter-spacing:.04em;line-height:1.2;text-shadow:0 1px 0 rgba(0,0,0,.55),0 0 10px rgba(0,0,0,.55),0 -1px 0 rgba(255,255,255,.08);white-space:normal;display:block;max-width:100%}
+#jp .fold.on .fl{background:none;box-shadow:none;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px}
+#jp .fold.f-paper .fl{color:#3A3026;text-shadow:0 1px 0 rgba(255,255,255,.5)}
+#jp .fold.fnew .ff{background:transparent;border:1.5px dashed var(--line);box-shadow:none;top:27%}
+#jp .fold.fnew .fl{color:var(--muted);text-shadow:none}
+#jp .col header{flex-wrap:wrap}
+#jp .fedit{border:0;background:none;padding:2px 0 0;font:inherit;font-size:13px;font-weight:600;color:var(--muted);text-decoration:underline;text-underline-offset:3px;width:100%;text-align:left}
+/* колесо — рисованное */
+#jp .wheel .wnum{font-family:var(--f-head);font-weight:400}
+#jp .wheel .wink{fill:none;stroke:rgba(237,230,214,.55);stroke-width:1.3}
+#jp .wheel .wcore{fill:var(--bg);stroke:rgba(237,230,214,.5);stroke-width:1.2}
+#jp.day .wheel .wink{stroke:rgba(37,20,12,.65)}
+#jp.day .wheel .wcore{fill:#EFE8DB;stroke:rgba(37,20,12,.6)}
+#jp.day .wheel .wbg{fill:rgba(255,252,246,.35)}
+#jp.day .card .fb .cb,#jp.day .hrow .cb{border-color:color-mix(in srgb,var(--ct,#F0E9DA) 75%,transparent)}
+#jp.day .card .fb .cb.on{background:var(--ct,#F0E9DA);border-color:var(--ct,#F0E9DA)}
 </style>
 
 <div id="jp">
@@ -546,7 +592,7 @@ body.jp-day{background:#F4EEE2}
       <button data-tab="notes" style="--i:5;--x:66%"><span class="body"></span><span class="tab"><span class="lbl">Блокнот</span></span></button>
     </nav>
     <div id="jp-view"></div>
-    <footer class="foot"><span id="jp-status"></span><button class="linkbtn" data-act="logout" id="jp-logout">Сменить ключ</button><span style="width:100%;font-size:11.5px;opacity:.6">версия от 5 декабря · папки со списками</span></footer>
+    <footer class="foot"><span id="jp-status"></span><button class="linkbtn" data-act="logout" id="jp-logout">Сменить ключ</button><span style="width:100%;font-size:11.5px;opacity:.6">версия от 5 декабря · бумага и всё расписание</span></footer>
   </div>
 
   <button class="fab" id="jp-fab" hidden aria-label="Добавить">+</button>
@@ -808,7 +854,7 @@ function setTheme(t){THEME=t;try{localStorage.setItem('jp-theme',t)}catch(e){}ap
 function header(title,note){
   const t=today(),ti=wdIdx(t),td=parse(t);
   return '<div class="hd"><div class="hd-top"><span class="hand">'+WD_S[ti]+', '+td.getDate()+' '+MG[td.getMonth()]+'</span>'+'<span class="hd-act">'+(note.right||'')+'<button class="thm" data-tab="ref" aria-label="Справочник и настройки">'+GEAR+'</button><button class="thm" data-act="theme" aria-label="'+(isDay()?'Включить ночную тему':'Включить дневную тему')+'">'+(isDay()?THM_MOON:THM_SUN)+'</button></span></div>'+
-    '<h1>'+title+'</h1>'+(note.left?'<div class="note">'+note.left+'</div>':'')+'</div>';
+    '<h1>'+title+'</h1>'+(note.links?'<div class="hd-links">'+note.links+'</div>':'')+(note.left?'<div class="note">'+note.left+'</div>':'')+'</div>';
 }
 function ring(p,on){
   const r=7,c=2*Math.PI*r;
@@ -843,7 +889,7 @@ function cheer(n,total){
 /* ================= вкладка: расписание ================= */
 function renderDay(){
   const i=wdIdx(sel),s=dayStats(sel);
-  let html=header('Расписание',{left:'',right:editing?'':'<button class="linkh" data-act="edit">изменить день</button>'});
+  let html=header('Расписание',{left:'',links:editing?'':'<button class="linkh" data-act="sched">всё расписание</button><button class="linkh" data-act="edit">изменить день</button>'});
   html+=weekStrip('day');
   if(editing){$('#jp-view').innerHTML=html+renderEdit(i);return}
   html+='<div class="seg" role="group" aria-label="Вид"><button data-mode="list" aria-pressed="'+(mode==='list')+'">Лента</button><button data-mode="grid" aria-pressed="'+(mode==='grid')+'">Шкала</button><button data-mode="week" aria-pressed="'+(mode==='week')+'">Неделя</button><button data-mode="month" aria-pressed="'+(mode==='month')+'">Месяц</button></div>';
@@ -1102,6 +1148,19 @@ function catSheet(k){
     if(act==='save'){st.name=$('#jp-cn').value.trim()||CATS[k];const tpl=clone(S.tpl);tpl._cats=Object.assign({},tpl._cats);tpl._cats[k]={name:st.name,color:st.color,sp:st.sp};saveTpl(tpl);closeSheet()}
   });
 }
+/* всё расписание: занятия, которые меняются сразу во всех днях */
+function schedSheet(){
+  const draw=()=>{const acts=activities().map((a,j)=>Object.assign(a,{j})).sort((a,b)=>mins(a.occ[0].x.s)-mins(b.occ[0].x.s));
+    $('#jp-sheet').innerHTML='<div class="sh-top"><button class="x" data-sh="close" aria-label="Закрыть">×</button><h3>Всё расписание</h3><span></span></div>'+
+      '<p class="shint">Нажми на занятие, чтобы поменять время, дни или название сразу во всех днях недели.</p>'+
+      '<div class="rlist sched">'+acts.map(a=>'<button class="ritem c-'+a.c+'" data-ai="'+a.j+'"><i></i><span><b>'+esc(a.t)+'</b><small>'+esc(occSummary(a))+'</small></span><em>›</em></button>').join('')+'</div>'+
+      '<div class="sh-acts"><span></span><button class="btn pri" data-sh="new">+ Новое занятие</button></div>'};
+  openSheet(draw,(act,b)=>{
+    if(act==='close'){closeSheet();return}
+    if(act==='new'){closeSheet();actSheet(null);return}
+    if(b.dataset.ai!==undefined){const a=activities()[+b.dataset.ai];closeSheet();if(a)actSheet(a);return}
+  });
+}
 /* одно занятие в одном дне недели: перенести, изменить, удалить */
 function itemSheet(id){
   const i0=wdIdx(sel),d0=WD[i0],x0=(S.tpl[d0]||[]).find(x=>x.id===id);if(!x0)return;
@@ -1109,13 +1168,12 @@ function itemSheet(id){
   const read=()=>{st.t=$('#jp-it').value;st.s=$('#jp-is').value;st.e=$('#jp-ie').value;st.n=$('#jp-in').value};
   const draw=()=>{
     $('#jp-sheet').innerHTML='<div class="sh-top"><button class="x" data-sh="close" aria-label="Закрыть">×</button><h3>'+WD_F[i0]+'</h3><button class="x" data-sh="save" aria-label="Сохранить">✓</button></div>'+
+      '<div class="seg scope"><button aria-pressed="true">Только по '+WD_P[i0]+'</button><button data-sh="all" aria-pressed="false">Во всех днях</button></div>'+
       '<input class="big" id="jp-it" value="'+esc(st.t)+'">'+
-      '<p class="shint">Изменится только по '+WD_P[i0]+'.</p>'+
       '<div class="frow"><span>Время</span><div class="chips"><input class="sel" type="time" id="jp-is" value="'+st.s+'"><input class="sel" type="time" id="jp-ie" value="'+st.e+'"></div></div>'+
       '<div class="frow"><span>Перенести на</span><div class="chips">'+WD_S.map((w,i)=>'<button class="chip" data-day="'+i+'" aria-pressed="'+(st.day===i)+'">'+w+'</button>').join('')+'</div></div>'+
       '<div class="frow fcol"><span>Категория</span><div class="chips">'+catChips(st.c)+'</div></div>'+
       '<div class="frow"><span>Подпись</span><input class="sel wide" id="jp-in" placeholder="необязательно" value="'+esc(st.n)+'"></div>'+
-      '<button class="sh-link" data-sh="all">Изменить во всех днях →</button>'+
       '<div class="sh-acts"><button class="btn danger" data-sh="del">Удалить в этот день</button><button class="btn pri" data-sh="save">Сохранить</button></div>';
   };
   openSheet(draw,(act,b)=>{
@@ -1173,10 +1231,10 @@ function renderTasks(){
   $('#jp-view').innerHTML=html;
 }
 function spheresHTML(){
-  const col=(key,name,color,items,imp)=>{
+  const col=(key,name,color,items,imp,fold)=>{
     const act=items.filter(t=>!t.done).sort((a,b)=>(a.q-b.q)||(b.created-a.created));
     const dn=items.filter(t=>t.done).sort((a,b)=>(b.doneAt||0)-(a.doneAt||0)),sd=!!showDone['c'+key];
-    let h='<section class="col'+(imp?' imp':'')+'" style="--lc:'+color+'"><header><b>'+esc(name)+'</b><span>'+dn.length+' / '+(dn.length+act.length)+'</span></header>';
+    let h='<section class="col'+(imp?' imp':'')+'" style="--lc:'+color+'"><header><b>'+esc(name)+'</b><span>'+dn.length+' / '+(dn.length+act.length)+'</span>'+(fold&&key?'<button class="fedit" data-list="'+esc(key)+'">переименовать / удалить</button>':'')+'</header>';
     h+='<button class="addt" data-tadd="'+(imp?'imp':key)+'"><i>+</i>'+(imp?'Добавить важное':'Добавить')+'</button>';
     act.forEach(t=>h+=taskRow(t,imp?((listOf(t.list)||{}).n||''):(+t.q===1?'важное':'')));
     if(dn.length){h+='<div class="cdone"><h5>Сделано</h5>';(sd?dn:dn.slice(0,3)).forEach(t=>h+=taskRow(t,''));
@@ -1185,13 +1243,14 @@ function spheresHTML(){
   };
   const TEX=['croc','leo','tort','deer','py'],LS_=lists();
   const folder=(key,name,items,tex)=>{const open=items.filter(t=>!t.done).length,on=openList===key;
-    return '<button class="fold f-'+tex+(on?' on':'')+'" data-fopen="'+esc(key)+'" aria-expanded="'+on+'"><span class="fb2"></span><span class="fp"></span><span class="ff"><span class="fl"><b>'+esc(name)+'</b><small>'+(open?'открыто '+open:'пусто')+'</small></span></span></button>'};
+    return '<button class="fold f-'+tex+(on?' on':'')+'" data-fopen="'+esc(key)+'" aria-expanded="'+on+'"><span class="fb2"></span><span class="fp"></span><span class="ff"><span class="fl">'+esc(name)+'</span></span></button>'};
   let h='';
   ROWS.forEach(r=>{
-    const imp=r.k==='top'?col('imp','Самое важное','#B8975A',S.tasks.filter(t=>+t.q===1),true):'';
+    const imp='';
     let fs='',opened='';
-    LS_.filter(l=>listRow(l)===r.k).forEach(l=>{const items=S.tasks.filter(t=>t.list===l.id);fs+=folder(l.id,l.n,items,TEX[LS_.indexOf(l)%TEX.length]);if(openList===l.id)opened=col(l.id,l.n,sphColor(sphK(l.sp)),items)});
+    LS_.filter(l=>listRow(l)===r.k).forEach(l=>{const items=S.tasks.filter(t=>t.list===l.id);fs+=folder(l.id,l.n,items,TEX[LS_.indexOf(l)%TEX.length]);if(openList===l.id)opened=col(l.id,l.n,sphColor(sphK(l.sp)),items,false,true)});
     if(r.k==='life'){const orphan=S.tasks.filter(t=>!listOf(t.list));if(orphan.length){fs+=folder('_none','Без списка',orphan,'paper');if(openList==='_none')opened=col('','Без списка','#4A3B33',orphan)}}
+    if(r.k==='life')fs+='<button class="fold fnew" data-act="newlist" aria-label="Новая папка"><span class="ff"><span class="fl">+ папка</span></span></button>';
     if(imp||fs)h+='<div class="trow"><h4>'+r.n+'</h4>'+(imp?'<div class="tgrid">'+imp+'</div>':'')+(fs?'<div class="fgrid">'+fs+'</div>':'')+(opened?'<div class="fopen">'+opened+'</div>':'')+'</div>';
   });
   return h;
@@ -1225,13 +1284,15 @@ function wheelSVG(R,rate){
     const a0=-Math.PI/2+i*step+gap/2,a1=a0+step-gap,am=(a0+a1)/2,p=R[s.k].pct,on=wsel===s.k;
     const rf=R0+(R1-R0)*Math.max(0,Math.min(100,p||0))/100;
     g+='<g data-wsph="'+s.k+'"><path d="'+sector(R0,R1,a0,a1)+'" class="wbg'+(on?' on':'')+'" stroke-width="'+(on?2.5:1)+'"/>';
-    if(p)g+='<path d="'+sector(R0,rf,a0,a1)+'" fill="'+s.c+'"/>';
+    if(p)g+='<path d="'+sector(R0,rf,a0,a1)+'" fill="'+s.c+'" filter="url(#wr)"/><path d="'+sector(R0,rf,a0,a1)+'" fill="url(#whatch)" filter="url(#wr)"/>';
+    g+='<path d="'+sector(R0,R1,a0,a1)+'" class="wink" filter="url(#wr2)"/>';
     if(rate[s.k]){const rr=R0+(R1-R0)*rate[s.k]/10;g+='<path d="M'+pt(rr,a0)+'A'+rr+' '+rr+' 0 0 1 '+pt(rr,a1)+'" fill="none" stroke="#D4B57C" stroke-width="2.5" stroke-dasharray="5 4"/>'}
     const lr=R0+(R1-R0)*0.64,lx=(lr*Math.cos(am)).toFixed(1),ly=lr*Math.sin(am);
-    const tin=p!==null&&p>=72?' class="in"':'';
-    g+='<text'+tin+' x="'+lx+'" y="'+(ly-2).toFixed(1)+'" font-size="22" font-weight="700">'+(p===null?'—':p)+'</text><text'+tin+' x="'+lx+'" y="'+(ly+14).toFixed(1)+'" font-size="11.5" opacity=".85">'+s.n+'</text></g>';
+    const isIn=p!==null&&p>=72,tin=isIn?' class="in"':'';
+    g+='<text class="wnum'+(isIn?' in':'')+'" x="'+lx+'" y="'+(ly-1).toFixed(1)+'" font-size="27">'+(p===null?'—':p)+'</text><text'+tin+' x="'+lx+'" y="'+(ly+14).toFixed(1)+'" font-size="11.5" opacity=".85">'+s.n+'</text></g>';
   });
-  return '<svg viewBox="-172 -172 344 344" role="img" aria-label="Колесо баланса">'+g+'<circle r="'+(R0-6)+'" style="fill:var(--bg)"/></svg>';
+  const defs='<defs><filter id="wr" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="5"/></filter><filter id="wr2" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves="2" seed="11"/><feDisplacementMap in="SourceGraphic" scale="3.5"/></filter><pattern id="whatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(38)"><line x1="0" y1="0" x2="0" y2="7" stroke="rgba(19,15,12,.22)" stroke-width="1.6"/></pattern></defs>';
+  return '<svg viewBox="-172 -172 344 344" role="img" aria-label="Колесо баланса">'+defs+g+'<circle r="'+(R0-6)+'" class="wcore" filter="url(#wr2)"/></svg>';
 }
 function insights(R,P,rate){
   const out=[],nm=k=>'<b>'+SPHK[k].n+'</b>',pc=k=>'<b>'+R[k].pct+'%</b>';
@@ -1526,6 +1587,7 @@ root.addEventListener('click',e=>{
   else if(act==='newact')actSheet(null);
   else if(act==='newlist')listSheet(null);
   else if(act==='rate')rateSheet();
+  else if(act==='sched'){schedSheet();return}
   else if(act==='edit'){editing=true;draft=clone(S.tpl[wd]);renderDay()}
   else if(act==='cancel'){editing=false;draft=null;render()}
   else if(act==='reset'){draft=clone(DEF[wd]);renderDay()}
