@@ -176,3 +176,28 @@ select,input[type=number],input[type=text]{background:#F8F4EB;color:#150C0C;bord
 h1,h2,h3,.label,.task-title{line-height:1.45!important;padding-top:4px;margin-bottom:6px!important}
 h2+p,h2+.muted,h2+.hint{margin-top:6px}
 .stat b{font-family:inherit!important;font-weight:700}
+
+/* ================= 5 дек: хифз в стиле планера — бумага, коньяк, олив ================= */
+:host{--card:rgba(27,18,12,.45);--ink:#EDE6D6;--muted:#B3A68E;--line:rgba(237,230,214,.13);--accent:#CAB99D;--accent-ink:#25140C;
+  --ok:#A9A27A;--ok-soft:rgba(76,69,48,.75);--warn:#D9A27A;--warn-soft:rgba(102,57,28,.55);--petal:rgba(102,57,28,.45);--petal-ink:#EDE6D6;
+  --glass:rgba(27,18,12,.55);--glass-dec:rgba(27,18,12,.35);--sheet:rgba(27,18,12,.5);--frame:#877658;--hl:rgba(202,185,157,.28);--rest:rgba(135,118,88,.35);
+  --learn:#4C4530;--weakfill:#66391C;--mur:#877658}
+:host(.day){--card:rgba(255,252,246,.42);--ink:#25140C;--muted:#6E6150;--line:rgba(37,20,12,.14);--accent:#877658;--accent-ink:#F4EEE2;
+  --ok:#4C4530;--ok-soft:rgba(76,69,48,.18);--warn:#66391C;--warn-soft:rgba(102,57,28,.14);--petal:rgba(202,185,157,.5);--petal-ink:#25140C;
+  --glass:rgba(234,226,211,.7);--glass-dec:rgba(255,252,246,.5);--sheet:rgba(255,252,246,.6);--frame:#877658;--hl:rgba(202,185,157,.55);--rest:rgba(202,185,157,.45);
+  --learn:#4C4530;--weakfill:#66391C;--mur:#877658}
+h1{padding-left:14px;overflow:visible}
+.tabs{background:rgba(27,18,12,.45);border:1px solid var(--line)}
+.tab[aria-selected="true"]{background:#F4EEE2;color:#25140C}
+:host(.day) .tabs{background:rgba(255,252,246,.5)}
+:host(.day) .tab[aria-selected="true"]{background:#25140C;color:#F4EEE2}
+.mapchip{background:transparent}
+.mapchip[aria-pressed="true"]{background:#CAB99D;color:#25140C;border-color:#CAB99D}
+:host(.day) .mapchip[aria-pressed="true"]{background:#25140C;color:#F4EEE2;border-color:#25140C}
+.btn{background:rgba(237,230,214,.1)}
+.btn.primary,.btn.ok{background:#CAB99D;color:#25140C}
+:host(.day) .btn{background:rgba(234,226,211,.8)}
+:host(.day) .btn.primary,:host(.day) .btn.ok{background:#25140C;color:#F4EEE2}
+:host(.day) .chip,:host(.day) .callout{background:rgba(234,226,211,.8)}
+.card,.sheet{box-shadow:0 12px 26px -20px rgba(0,0,0,.7)}
+.sheet.mimg{background:#F4EEE2}

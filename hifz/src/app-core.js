@@ -491,8 +491,8 @@ function mapHTML(n){
   if(h)h=h.replace("<html>",day?'<html data-theme="light">':'<html data-theme="dark">').replace("</body>",(day?MAP_SKIN_DAY:MAP_SKIN)+"</body>");
   return h;
 }
-const MAP_SKIN_DAY='<style>html:root[data-theme="light"]{--bg:#F4EEE2;--surface:#FBF8F1;--soft:#EDE4D3;--ink:#2A1A16;--muted:#7A6B58;--line:rgba(42,26,22,.14);--gold:#9A7A42;--lapis:#4A362A}html,body{background:#F4EEE2!important}<\/style>';
-const MAP_SKIN='<style>html:root[data-theme="dark"]{--bg:#150C0C;--surface:#231513;--soft:#2D1C18;--ink:#F0E9DA;--muted:#A89B87;--line:rgba(240,233,218,.14);--gold:#D4B57C;--lapis:#D4B57C;--hl:#E7A08A;--hlbg:rgba(94,31,26,.55)}html,body{background:#150C0C!important}<\/style>';
+const MAP_SKIN_DAY='<style>html:root[data-theme="light"]{--bg:transparent;--surface:rgba(255,252,246,.55);--soft:rgba(234,226,211,.75);--ink:#25140C;--muted:#6E6150;--line:rgba(37,20,12,.14);--gold:#877658;--lapis:#66391C;--hl:#66391C;--hlbg:rgba(202,185,157,.45);--c1:#877658;--c2:#66391C;--c3:#4C4530;--c4:#8A5530;--c5:#5C4A38;--c6:#7A3A22;--c7:#5E6440}html,body{background:transparent!important}<\/style>';
+const MAP_SKIN='<style>html:root[data-theme="dark"]{--bg:transparent;--surface:rgba(27,18,12,.45);--soft:rgba(27,18,12,.6);--ink:#EDE6D6;--muted:#B3A68E;--line:rgba(237,230,214,.13);--gold:#CAB99D;--lapis:#CAB99D;--hl:#D9B48A;--hlbg:rgba(102,57,28,.5);--c1:#CAB99D;--c2:#B07A4E;--c3:#9C9468;--c4:#C29068;--c5:#A89878;--c6:#B8775A;--c7:#8E9470}html,body{background:transparent!important}<\/style>';
 function openMap(n){
   const host=$id("mapHost");if(!host)return;
   ui.map=n;try{localStorage.setItem("hifz-map",n)}catch(e){}
