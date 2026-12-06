@@ -31,7 +31,7 @@ const ay=(f,t)=>f===t?`аят ${f}`:`аяты ${f}–${t}`;
 
 // ---------- state ----------
 let state=null, db=null, docRef=null, dirty=false, writing=false, pendingWrite=false, loadTimer=null;
-const ui={view:"today",learner:null,sel:{},editing:{},mushaf:{page:595,hlFor:"ju",target:null}};
+const ui={view:"today",learner:null,sel:{},editing:{},mushaf:{page:595,hlFor:"ju",target:null},err:null,les:{},gpOpen:{},lesAll:{},lesDel:null};
 try{const p=+localStorage.getItem("hifz-page");if(p>=1&&p<=604)ui.mushaf.page=p}catch(e){}
 
 const L=id=>state.learners[id];
@@ -145,6 +145,15 @@ const act={
   clearWeakAy(id,s){const l=L(id);if(l.weakAy)delete l.weakAy[s];save();render();},
   wipe(id,s){const l=L(id);delete l.learned[s];delete l.weak[s];if(l.mur)delete l.mur[s];if(l.weakAy)delete l.weakAy[s];l.order=(l.order||[]).filter(x=>x!==s);save();render();toast(`${S(s).ru}: отметки стёрты.`);},
   perDay(id,v){const l=L(id);l.perDay=Math.max(1,Math.min(40,v|0||1));save();render();},
+  toggleErr(id,s,n,w){const l=L(id);l.errs=l.errs||[];const k=s+":"+n+":"+w,i=l.errs.indexOf(k);
+    if(i>=0){l.errs.splice(i,1);if(l.errNotes)delete l.errNotes[k];}else l.errs.push(k);save();render();},
+  errNote(id,k,v){const l=L(id);l.errNotes=l.errNotes||{};v=String(v||"").trim().slice(0,200);if(v)l.errNotes[k]=v;else delete l.errNotes[k];save();},
+  fixErr(id,k){const l=L(id);l.errs=(l.errs||[]).filter(x=>x!==k);if(l.errNotes)delete l.errNotes[k];save();render();toast("Машаа Аллах, исправлено. Слово убрано из списка.");},
+  saveLesson(id){const l=L(id),d=lesDraft(id);
+    if(!d.h&&!d.r){toast("Поставь хотя бы одну оценку звёздами.");return;}
+    l.lessons=(l.lessons||[]).concat([{d:today(),t:String(d.t==null?lastGot(l):d.t).trim().slice(0,120),h:d.h||0,r:d.r||0,rt:String(d.rt||"").trim().slice(0,120)}]).slice(-200);
+    ui.les[id]=null;ui.gpOpen[id]=false;save();render();toast("Урок оценён. Средние баллы — во вкладке «Прогресс».");},
+  delLesson(id,i){const l=L(id);if(!l.lessons||!l.lessons[i])return;l.lessons.splice(i,1);ui.lesDel=null;save();render();toast("Оценка урока удалена.");},
 };
 
 // ---------- rendering ----------
@@ -216,7 +225,7 @@ function learnerToday(id){
   }
   h+=`</div></div>`;
   h+=methodBlock();
-  h+=`</div></section>`;
+  h+=`</div>${errCard(id)}${gradePanel(id)}</section>`;
   return h;
 }
 function lastLessonGot(l,k){const days=l.days||{};const keys=Object.keys(days).filter(x=>x<k).sort().reverse();const out=[];
@@ -344,6 +353,7 @@ function viewLearners(){
   return `${ids().length>1?`<button class="link back" data-act="learners">← Все</button>`:""}
    <div class="row"><h2 style="font-size:28px">${esc(l.name)}</h2><div class="stats"><div class="stat"><b>${a}</b><span>аятов · ${(inScope/scA*100).toFixed(1).replace(".",",")}% ${l.scope==="juz30"?"30 джуза":"Корана"}</span></div><div class="stat"><b>${fullSuras(l)}</b><span>сур целиком</span></div></div></div>
    <div class="card"><div class="label">Учит сейчас</div>${taskBlock(id)}</div>
+   ${errCard(id)}${lessonsCard(id)}
    <div class="card heart"><h3>Витраж хифза${l.scope==="juz30"?": 30 джуз":""}</h3>${heartSVG(id)}
    <div class="keys" style="justify-content:center"><span><i style="background:var(--learn);border-color:transparent"></i>выучена</span><span><i style="background:var(--learn);opacity:.5;border-color:transparent"></i>частично</span><span><i style="background:var(--weakfill);border-color:transparent"></i>слабая или слабые аяты</span><span><i style="border:2px solid var(--mur)"></i>мураджаа</span></div></div>
    <div class="card" id="sura-info">${suraInfo(id)}</div>
@@ -354,6 +364,79 @@ function viewLearners(){
    <p class="note">Новые задания после «${G(l,"Сдала","Сдал")}» берутся этим размером.</p></div>`;
 }
 
+// ---------- errors in words, lesson grades, fireworks (по мотивам приложения Седы) ----------
+const MARK_ONLY=/^[ؐ-ًؚ-ٰٟۖ-ۭ\s]+$/;
+function ayWords(l,s,n,txt){
+  const bad=l?new Set((l.errs||[]).filter(k=>k.startsWith(s+":"+n+":")).map(k=>+k.split(":")[2])):null;
+  if(!bad||!bad.size)return esc(txt);
+  return txt.split(" ").map((w,i)=>bad.has(i)?`<span class="ewbad">${esc(w)}</span>`:esc(w)).join(" ");
+}
+function errBox(){
+  const e=ui.err,id=ui.mushaf.hlFor,l=L(id),words=(QTEXT[aid(e.s,e.n)-1]||"").split(" ");
+  const bad=i=>(l.errs||[]).includes(e.s+":"+e.n+":"+i),k=e.w!=null?e.s+":"+e.n+":"+e.w:null;
+  const wa=((l.weakAy||{})[e.s]||[]).includes(e.n);
+  return `<div class="errbox" dir="ltr" lang="ru"><div class="eh"><b>${esc(S(e.s).ru)}, аят ${e.n}</b><button class="link" data-act="errclose">Готово</button></div>
+   <div class="note">Нажми на слово, где была ошибка. Чтобы снять, нажми на него ещё раз.</div>
+   <div class="ewords" dir="rtl" lang="ar">${words.map((w,i)=>MARK_ONLY.test(w)?`<span class="ewm">${esc(w)}</span>`:`<button class="ew${bad(i)?" bad":""}${e.w===i?" sel":""}" data-act="errw" data-w="${i}">${esc(w)}</button>`).join("")}</div>
+   ${k&&bad(e.w)?`<input type="text" class="errnote" data-act="errnote" data-k="${k}" value="${esc((l.errNotes||{})[k]||"")}" placeholder="Заметка: огласовка, буква, пропуск…" aria-label="Заметка к слову">`:""}
+   <div class="btns"><button class="btn${wa?" on":""}" data-act="weakay" data-s="${e.s}" data-n="${e.n}" aria-pressed="${wa}">${wa?"Снять «слабый аят»":"Отметить аят слабым"}</button></div></div>`;
+}
+function errCard(id){
+  const l=L(id),rows=(l.errs||[]).map(k=>{const[s,n,w]=k.split(":").map(Number);return{k,s,n,w};}).filter(e=>e.s>=1&&e.s<=114&&e.n>=1&&e.n<=S(e.s).ayahs).sort((a,b)=>b.s-a.s||a.n-b.n||a.w-b.w);
+  if(!rows.length)return "";
+  return `<div class="card errcard"><h3>Над чем поработать</h3><p class="note">Слова, где были ошибки. Прочитай слово отдельно, потом весь аят.</p>${rows.map(e=>{
+    const word=(QTEXT[aid(e.s,e.n)-1]||"").split(" ")[e.w]||"",note=(l.errNotes||{})[e.k]||"";
+    return `<div class="enrow"><button class="enw" data-act="open" data-page="${pageOf(aid(e.s,e.n))}" data-s="${e.s}" data-a="${e.n}" data-w="${e.w}" data-for="${id}" aria-label="Открыть в мусхафе"><span class="ar" lang="ar" dir="rtl">${esc(word)}</span><small>${esc(S(e.s).ru)}, ${e.n}</small></button><div class="ennote">${note?esc(note):`<span class="dim">без заметки</span>`}</div><button class="link" data-act="errfix" data-id="${id}" data-k="${e.k}">${G(l,"Исправила","Исправил")}</button></div>`;}).join("")}</div>`;
+}
+const GL={h:"Хифз",r:"Повтор"};
+const pl=(n,a,b,c)=>{const m=n%100,d=n%10;return m>10&&m<20?c:d===1?a:d>=2&&d<=4?b:c;};
+function lastGot(l){const ks=Object.keys(l.days||{}).sort().reverse();for(const k of ks){const g=l.days[k].got||[];if(g.length){const x=g[g.length-1];return `${S(x[0]).ru}, ${x[1]===x[2]?x[1]:x[1]+"–"+x[2]}`;}}
+  return l.task?`${S(l.task.s).ru}, ${l.task.f===l.task.t?l.task.f:l.task.f+"–"+l.task.t}`:"";}
+function lesDraft(id){return ui.les[id]||(ui.les[id]={h:0,r:0,t:null,rt:""});}
+function starsRow(id,f,v){let b="";for(let k=1;k<=5;k++)b+=`<button type="button" class="sb${v>=k?" on":""}" data-act="lesst" data-id="${id}" data-f="${f}" data-v="${k}" aria-label="${GL[f]}: ${k} из 5">★</button>`;
+  return `<div class="gr"><span class="gl">${GL[f]}</span><span class="gs">${b}</span></div>`;}
+function gradePanel(id){const d=lesDraft(id),l=L(id);
+  return `<details class="card gpanel"${ui.gpOpen[id]?" open":""}><summary>Оценить урок</summary><div class="gbody">
+   <label class="gl2">${G(l,"Что сдавала","Что сдавал")}<input type="text" data-act="lesin" data-id="${id}" data-f="t" value="${esc(d.t==null?lastGot(l):d.t)}" placeholder="Например: Ан-Наба, 1–10"></label>
+   ${starsRow(id,"h",d.h)}
+   <label class="gl2">Что повторяли<input type="text" data-act="lesin" data-id="${id}" data-f="rt" value="${esc(d.rt)}" placeholder="Например: от Аш-Шамс до Ан-Нас"></label>
+   ${starsRow(id,"r",d.r)}
+   <div class="btns"><button class="btn primary" data-act="lessave" data-id="${id}">Сохранить оценку</button></div></div></details>`;}
+const starsTxt=v=>`<span class="st" aria-label="${v} из 5">${"★".repeat(v)}<s>${"★".repeat(5-v)}</s></span>`;
+function lessonsCard(id){
+  const l=L(id),ls=l.lessons||[];if(!ls.length)return "";
+  const last=ls.slice(-5),avg=f=>{const v=last.map(x=>x[f]).filter(Boolean);return v.length?v.reduce((a,b)=>a+b,0)/v.length:0;};
+  const bar=f=>{const a=avg(f);return `<div class="gbar"><span class="gl">${GL[f]}</span><span class="gtrack"><i style="width:${(a/5*100).toFixed(0)}%"></i></span><b>${a?a.toFixed(1).replace(".",","):"—"}</b></div>`;};
+  const all=!!ui.lesAll[id],idx=ls.map((_,i)=>i).reverse(),shown=all?idx:idx.slice(0,5);
+  return `<div class="card lescard"><h3>Успеваемость</h3><p class="note">Средний балл за ${last.length===1?"последний урок":"последние "+last.length+" "+pl(last.length,"урок","урока","уроков")}, из 5.</p>${bar("h")}${bar("r")}
+   <div class="leslist">${shown.map(i=>{const x=ls[i],del=ui.lesDel&&ui.lesDel.id===id&&ui.lesDel.i===i;
+     return `<div class="les"><div class="lt"><span>${esc(x.t||"Урок")}</span><small>${short(x.d)}</small></div><div class="lg">${x.h?`<span>Хифз ${starsTxt(x.h)}</span>`:""}${x.r?`<span>Повтор${x.rt?` <small>(${esc(x.rt)})</small>`:""} ${starsTxt(x.r)}</span>`:""}</div><button class="link" data-act="lesdel" data-id="${id}" data-i="${i}">${del?"точно удалить?":"удалить"}</button></div>`;}).join("")}</div>
+   ${ls.length>5?`<button class="link" data-act="lesall" data-id="${id}">${all?"Свернуть":"Все уроки ("+ls.length+")"}</button>`:""}</div>`;
+}
+function ayChips(p){
+  const l=ui.mushaf.hlFor&&state.learners[ui.mushaf.hlFor];if(!l)return "";
+  const a=PAGE_START[p],b=PAGE_START[p+1]-1,t=l.task;let h="",cur=0;
+  for(let id=a;id<=b;id++){const s=suraOfId(id),n=id-SURAS[s-1][3]+1;
+    if(s!==cur){cur=s;h+=`<span class="sl">${esc(S(s).ru)}</span>`;}
+    let cls="achip";if(((l.weakAy||{})[s]||[]).includes(n))cls+=" weakay";else if(t&&t.s===s&&n>=t.f&&n<=t.t)cls+=" target";else if((l.learned[s]||[]).some(r=>n>=r[0]&&n<=r[1]))cls+=" hl";
+    h+=`<button class="${cls}" data-act="aychip" data-s="${s}" data-n="${n}" aria-label="${esc(S(s).ru)}, аят ${n}">${n}</button>`;}
+  return `<div class="card achcard"><div class="note">Слабые аяты на этой странице: нажми на номер, ещё раз, чтобы снять. Слова с ошибками отмечаются в режиме «Текст».</div><div class="achips">${h}</div></div>`;
+}
+function fireworks(r){try{
+  if(!r||(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches))return;
+  const W=340,H=300,dpr=Math.min(2,window.devicePixelRatio||1),c=document.createElement("canvas");c.width=W*dpr;c.height=H*dpr;
+  Object.assign(c.style,{position:"absolute",left:(window.scrollX+Math.max(0,(document.documentElement.clientWidth-W)/2))+"px",top:(r.top+window.scrollY+r.height/2-H*.62)+"px",width:W+"px",height:H+"px",pointerEvents:"none",zIndex:"2147483000"});
+  document.body.appendChild(c);const x=c.getContext("2d");x.scale(dpr,dpr);
+  const day=R.host&&R.host.classList.contains("day"),cols=day?["#877658","#66391C","#4C4530"]:["#CAB99D","#EDE6D6","#877658"];
+  const ps=[],t0=performance.now(),bursts=[[0,.5,.42],[260,.28,.3],[520,.72,.34]];let bi=0;
+  const burst=(fx,fy)=>{const cx=W*fx,cy=H*fy,col=cols[bi%cols.length];for(let i=0;i<46;i++){const a=Math.PI*2*i/46,v=1.4+Math.random()*2.6;ps.push({x:cx,y:cy,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:1,c:col});}};
+  const tick=now=>{const dt=now-t0;while(bi<bursts.length&&dt>=bursts[bi][0]){burst(bursts[bi][1],bursts[bi][2]);bi++;}
+    x.clearRect(0,0,W,H);for(const p of ps){p.x+=p.vx;p.y+=p.vy;p.vy+=.035;p.vx*=.985;p.l-=.014;x.globalAlpha=Math.max(p.l,0);x.fillStyle=p.c;x.beginPath();x.arc(p.x,p.y,2.8,0,7);x.fill();}
+    for(let i=ps.length-1;i>=0;i--)if(ps[i].l<=0)ps.splice(i,1);
+    if(bi<bursts.length||ps.length)requestAnimationFrame(tick);else c.remove();};
+  requestAnimationFrame(tick);setTimeout(()=>c.remove(),4000);
+}catch(e){}}
+
 function pageHTML(p){
   const a=PAGE_START[p],b=PAGE_START[p+1]-1;
   const hlL=ui.mushaf.hlFor&&state&&state.learners[ui.mushaf.hlFor];
@@ -363,13 +446,16 @@ function pageHTML(p){
     if(n===1){if(h)h+="";h+=`<span class="shead">سُورَةُ ${esc(S(s).ar)}</span>`;if(s!==1&&s!==9)h+=`<span class="bism">بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ</span>`;}
     let cls="ay";
     if(hlL){const t=hlL.task;if(((hlL.weakAy||{})[s]||[]).includes(n))cls+=" weakay";else if(t&&t.s===s&&n>=t.f&&n<=t.t)cls+=" target";else if((hlL.learned[s]||[]).some(r=>n>=r[0]&&n<=r[1]))cls+=" hl";}
-    h+=`<span class="${cls}" data-act="ayah" data-s="${s}" data-n="${n}" role="button" tabindex="0">${esc(QTEXT[id-1])} <span class="end">۝${arNum(n)}</span></span> `;}
+    const open=ui.err&&ui.err.s===s&&ui.err.n===n;if(open)cls+=" open";
+    h+=`<span class="${cls}" data-act="ayah" data-s="${s}" data-n="${n}" role="button" tabindex="0">${ayWords(hlL,s,n,QTEXT[id-1])} <span class="end">۝${arNum(n)}</span></span> `;
+    if(open&&hlL)h+=errBox();}
   const names=[...surasOn].map(s=>S(s).ar);
   return{html:h,juz:jz,names,label:[...surasOn].map(s=>{const f=Math.max(a,SURAS[s-1][3])-SURAS[s-1][3]+1,t=Math.min(b,SURAS[s-1][3]+S(s).ayahs-1)-SURAS[s-1][3]+1;return `${S(s).ru} ${s}:${f}–${t}`}).join(" · ")};
 }
 
 function viewMushaf(){
-  const m=ui.mushaf,p=m.page,img=ui.mmode!=="text",pg=pageHTML(p,img);
+  const m=ui.mushaf;if(!(m.hlFor&&state.learners[m.hlFor]))m.hlFor=ids()[0]||null;
+  const p=m.page,img=ui.mmode!=="text",pg=pageHTML(p,img);
   const firstS=suraOfId(PAGE_START[p]);
   const who=m.hlFor&&state.learners[m.hlFor];
   const modeSeg=`<div class="seg" role="group" aria-label="Вид мусхафа"><button data-act="mmode" data-mode="img" aria-pressed="${img}">Мединский мусхаф</button><button data-act="mmode" data-mode="text" aria-pressed="${!img}">Текст и слабые аяты</button></div>`;
@@ -387,10 +473,11 @@ function viewMushaf(){
    ${m.target?`<div class="note" style="color:var(--accent)">Открыто: ${esc(S(m.target.s).ru)} ${m.target.s}:${m.target.a}</div>`:""}
    <div class="pager"><button class="btn" data-act="pg" data-d="1">← Следующая</button><button class="btn" data-act="pg" data-d="-1">Предыдущая →</button></div>
    <div class="sheet mimg" id="mimg"><img src="${MUSHAF_IMG(p)}" alt="Мусхаф, страница ${p}" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='${MUSHAF_IMG2(p)}'}"><div class="pno">${arNum(p)}</div></div>
+   ${ayChips(p)}
    <p class="note" style="text-align:center">Листать можно кнопками или свайпом по странице.</p>
    <div class="pager"><button class="btn" data-act="pg" data-d="1">← Следующая</button><button class="btn" data-act="pg" data-d="-1">Предыдущая →</button></div>`;}
   return `${modeSeg}<div class="seg" role="group" aria-label="Чей мусхаф">${ids().map(id=>`<button data-act="hlfor" data-id="${id}" aria-pressed="${m.hlFor===id}">${esc(L(id).name)}</button>`).join("")}</div>
-   <div class="callout">${who?`Подсвечено задание и выученное у ${esc(who.name)}. Нажми на аят, чтобы отметить его слабым, нажми ещё раз, чтобы снять.`:"Выбери имя, чтобы подсветить задание и отмечать слабые аяты."}</div>
+   <div class="callout">${who?`Подсвечено задание и выученное у ${esc(who.name)}. Нажми на аят: там можно отметить слова с ошибками и сам аят слабым.`:"Выбери имя, чтобы подсветить задание и отмечать слабые аяты."}</div>
    <form class="mform" data-form="mushaf">
      <label>Страница<input id="m-page" name="p" type="number" min="1" max="604" value="${p}"></label>
      <label>Сура<select id="m-s" name="s">${suraOptions(firstS)}</select></label>
@@ -402,7 +489,7 @@ function viewMushaf(){
    <div class="pager"><button class="btn" data-act="pg" data-d="1">← Следующая</button><button class="btn" data-act="pg" data-d="-1">Предыдущая →</button></div>
    <div class="sheet"><div class="sheet-in"><div class="sheet-top"><span>${esc(pg.names.map(n=>"سورة "+n).join(" · "))}</span><span>الجزء ${arNum(pg.juz)}</span></div>
    <div class="qtext" lang="ar">${pg.html}</div><div class="pno">${arNum(p)}</div></div></div>
-   <div class="keys"><span><i style="background:var(--hl)"></i>текущее задание</span><span><i style="border:0;border-bottom:2px dotted var(--ok);border-radius:0"></i>уже выучено</span><span><i style="background:var(--warn-soft);border-color:var(--warn)"></i>слабый аят</span></div>
+   <div class="keys"><span><i style="background:var(--hl)"></i>текущее задание</span><span><i style="border:0;border-bottom:2px dotted var(--ok);border-radius:0"></i>уже выучено</span><span><i style="background:var(--warn-soft);border-color:var(--warn)"></i>слабый аят</span><span><i style="border:0;border-bottom:2px solid var(--warn);border-radius:0"></i>слово с ошибкой</span></div>
    <div class="pager"><button class="btn" data-act="pg" data-d="1">← Следующая</button><button class="btn" data-act="pg" data-d="-1">Предыдущая →</button></div>`;
 }
 
@@ -434,7 +521,7 @@ R.addEventListener("click",e=>{
   const el=e.target.closest("[data-act]");if(!el||el.tagName==="INPUT"||el.tagName==="SELECT")return;
   const a=el.dataset.act,id=el.dataset.id,s=+el.dataset.s;
   switch(a){
-    case"pass":act.passed(id);break;
+    case"pass":{const r=el.getBoundingClientRect();act.passed(id);fireworks(r);break;}
     case"fail":act.failed(id);break;
     case"edit":ui.editing[id]=true;render();break;
     case"cancelEdit":ui.editing[id]=false;render();break;
@@ -444,11 +531,22 @@ R.addEventListener("click",e=>{
     case"full":act.markFull(id,s);break;
     case"weak":act.toggleWeak(id,s);break;
     case"wipe":act.wipe(id,s);break;
-    case"open":{const f=el.dataset.for;if(f)ui.mushaf.hlFor=f;openPage(+el.dataset.page,+el.dataset.s,+el.dataset.a);go("mushaf");R.host.scrollIntoView();break;}
-    case"pg":openPage(ui.mushaf.page+(+el.dataset.d));render();break;
+    case"open":{const f=el.dataset.for;if(f)ui.mushaf.hlFor=f;if(el.dataset.w!=null){ui.mmode="text";ui.err={s:+el.dataset.s,n:+el.dataset.a,w:+el.dataset.w};}else ui.err=null;openPage(+el.dataset.page,+el.dataset.s,+el.dataset.a);go("mushaf");R.host.scrollIntoView();break;}
+    case"pg":ui.err=null;openPage(ui.mushaf.page+(+el.dataset.d));render();break;
     case"mmode":ui.mmode=el.dataset.mode;try{localStorage.setItem("hifz-mmode",ui.mmode)}catch(e){}render();break;
     case"hlfor":ui.mushaf.hlFor=id;render();break;
-    case"ayah":{const w=ui.mushaf.hlFor;if(w&&state.learners[w])act.toggleWeakAy(w,s,+el.dataset.n);else toast("Сначала выбери имя над мусхафом.");break;}
+    case"ayah":{const w=ui.mushaf.hlFor,n=+el.dataset.n;if(!(w&&state.learners[w])){toast("Сначала выбери имя над мусхафом.");break;}
+      ui.err=ui.err&&ui.err.s===s&&ui.err.n===n?null:{s,n,w:null};render();break;}
+    case"aychip":{const w=ui.mushaf.hlFor;if(w&&state.learners[w])act.toggleWeakAy(w,s,+el.dataset.n);break;}
+    case"weakay":{const w=ui.mushaf.hlFor;if(w&&state.learners[w])act.toggleWeakAy(w,s,+el.dataset.n);break;}
+    case"errclose":ui.err=null;render();break;
+    case"errw":{const e=ui.err,w=ui.mushaf.hlFor;if(!e||!w)break;const i=+el.dataset.w,l=L(w),bad=(l.errs||[]).includes(e.s+":"+e.n+":"+i);
+      if(!bad){e.w=i;act.toggleErr(w,e.s,e.n,i);}else if(e.w===i){e.w=null;act.toggleErr(w,e.s,e.n,i);}else{e.w=i;render();}break;}
+    case"errfix":act.fixErr(id,el.dataset.k);break;
+    case"lesst":{const d=lesDraft(id),f=el.dataset.f,v=+el.dataset.v;d[f]=d[f]===v?0:v;ui.gpOpen[id]=true;render();break;}
+    case"lessave":act.saveLesson(id);break;
+    case"lesall":ui.lesAll[id]=!ui.lesAll[id];render();break;
+    case"lesdel":{const i=+el.dataset.i;if(ui.lesDel&&ui.lesDel.id===id&&ui.lesDel.i===i)act.delLesson(id,i);else{ui.lesDel={id,i};render();}break;}
     case"mur":act.toggleMur(id,s);break;
     case"clearAy":act.clearWeakAy(id,s);break;
     case"reload":location.reload();break;
@@ -461,7 +559,10 @@ R.addEventListener("change",e=>{
   if(a==="rep")act.toggleRep(id,el.checked);
   else if(a==="fix")act.toggleFixed(id,el.checked);
   else if(a==="perday")act.perDay(id,+el.value);
+  else if(a==="errnote"&&ui.mushaf.hlFor)act.errNote(ui.mushaf.hlFor,el.dataset.k,el.value);
 });
+R.addEventListener("input",e=>{const el=e.target;if(el.dataset&&el.dataset.act==="lesin"){lesDraft(el.dataset.id)[el.dataset.f]=el.value;ui.gpOpen[el.dataset.id]=true;}});
+R.addEventListener("keydown",e=>{const el=e.target;if(e.key==="Enter"&&el.dataset&&el.dataset.act==="errnote"){e.preventDefault();el.blur();}});
 R.addEventListener("change",e=>{
   const f=e.target.form;if(!f||!f.dataset.form||e.target.name!=="s")return;
   const s=+e.target.value;
