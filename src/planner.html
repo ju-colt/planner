@@ -625,7 +625,7 @@ body:not(.jp-day){background:#3C2A1E url(assets/paper-cognac.jpg) 0 0/320px auto
       <span class="flbl" data-for="notes" style="--i:5;--x:66%" aria-hidden="true">Блокнот</span>
     </nav>
     <div id="jp-view"></div>
-    <footer class="foot"><span id="jp-status"></span><button class="linkbtn" data-act="logout" id="jp-logout">Сменить ключ</button><span style="width:100%;font-size:11.5px;opacity:.6">версия от 6 декабря · ошибки в словах и оценки уроков</span></footer>
+    <footer class="foot"><span id="jp-status"></span><button class="linkbtn" data-act="logout" id="jp-logout">Сменить ключ</button><span style="width:100%;font-size:11.5px;opacity:.6">версия от 9 декабря · без ключа</span></footer>
   </div>
 
   <button class="fab" id="jp-fab" hidden aria-label="Добавить">+</button>
@@ -1117,7 +1117,6 @@ function renderRef(){
     '<p><b>Цвет</b> — в «Категориях»: поменяешь один раз, и перекрасятся все такие блоки.</p>'+
     '<p><b>Задачу в матрице</b> — нажми на её текст и выбери другой квадрант.</p>'+
     '<p><b>Привычку</b> — нажми на её название во вкладке «Привычки» или здесь.</p></div></div>';
-  html+='<div class="rsec"><div class="rh"><h4>Доступ</h4></div><div class="card keycard"><p class="lead" style="margin:0">Ключ — пароль из скрипта таблицы. Нужен один раз на каждом устройстве.</p><div><button class="btn" data-act="logout">Сменить ключ</button></div></div></div>';
   $('#jp-view').innerHTML=html;
 }
 function catChips(cur){
@@ -1643,7 +1642,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&KEY&&!edi
 window.addEventListener('online',()=>{if(KEY)queue.length?flush():pull()});
 
 /* ================= запуск ================= */
-loadLocal();applyTheme();
+loadLocal();if(!KEY)KEY='open';applyTheme();
 if(DEMO){showApp();pull()}
 else if(!KEY)showKey(false);
 else{showApp();pull()}

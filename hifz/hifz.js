@@ -691,5 +691,5 @@ function mount(host,api){
 }
 function update(st){if(inst)inst.adopt(st);}
 function status(){if(inst)inst.status();}
-window.JPHifz={mount,update,status,theme,version:"2026-12-06"};
+window.JPHifz={mount,update,status,theme,version:"2026-12-09"};
 })();
