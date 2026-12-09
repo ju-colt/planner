@@ -648,7 +648,7 @@ body:not(.jp-day){background:#3C2A1E url(assets/paper-cognac.jpg) 0 0/320px auto
       <span class="flbl" data-for="notes" style="--i:5;--x:66%" aria-hidden="true">Блокнот</span>
     </nav>
     <div id="jp-view"></div>
-    <footer class="foot"><span id="jp-status"></span><button class="linkbtn" data-act="logout" id="jp-logout">Сменить ключ</button><span style="width:100%;font-size:11.5px;opacity:.6">версия от 9 декабря · неделя по 4 дня</span></footer>
+    <footer class="foot"><span id="jp-status"></span><button class="linkbtn" data-act="logout" id="jp-logout">Сменить ключ</button><span style="width:100%;font-size:11.5px;opacity:.6">версия от 9 декабря · дело во всех днях</span></footer>
   </div>
 
   <button class="fab" id="jp-fab" hidden aria-label="Добавить">+</button>
@@ -1016,29 +1016,43 @@ function renderWeekEdit(){
 /* одно дело в постоянном расписании: изменить, перенести, добавить сразу в несколько дней */
 function wkItemSheet(d,id){
   const x0=id?(S.tpl[d]||[]).find(x=>x.id===id):null;if(id&&!x0)return;
-  const i0=WD.indexOf(d),st=x0?{t:x0.t,s:x0.s,e:x0.e,c:x0.c,n:x0.n||'',days:[i0]}:{t:'',s:'09:00',e:'10:00',c:'ar',n:'',days:[i0]};
-  const read=()=>{st.t=$('#jp-it').value;st.s=$('#jp-is').value;st.e=$('#jp-ie').value;st.n=$('#jp-in').value};
+  const i0=WD.indexOf(d);
+  /* в каких днях уже есть это же дело (по названию) */
+  const had=x0?WD.map((dd,k)=>(S.tpl[dd]||[]).some(x=>x.t===x0.t)?k:-1).filter(k=>k>=0):[];
+  const times=x0?[...new Set(had.map(k=>{const y=S.tpl[WD[k]].find(x=>x.t===x0.t);return y.s+'–'+y.e}))]:[];
+  const st=x0?{t:x0.t,s:x0.s,e:x0.e,c:x0.c,n:x0.n||'',days:had.slice()}:{t:'',s:'09:00',e:'10:00',c:'ar',n:'',days:[i0]};
+  let timeTouched=false,noteTouched=false,catTouched=false;
+  const read=()=>{const t=$('#jp-it').value,s1=$('#jp-is').value,e1=$('#jp-ie').value,n=$('#jp-in').value;
+    if(s1!==st.s||e1!==st.e)timeTouched=true;if(n!==st.n)noteTouched=true;st.t=t;st.s=s1;st.e=e1;st.n=n};
   const draw=()=>{
-    $('#jp-sheet').innerHTML='<div class="sh-top"><button class="x" data-sh="close" aria-label="Закрыть">×</button><h3>'+(x0?WD_F[i0]:'Новое дело')+'</h3><button class="x" data-sh="save" aria-label="Сохранить">✓</button></div>'+
-      '<p class="shnote">Так будет каждую неделю.</p>'+
+    const diff=times.length>1&&!timeTouched;
+    $('#jp-sheet').innerHTML='<div class="sh-top"><button class="x" data-sh="close" aria-label="Закрыть">×</button><h3>'+(x0?'Дело':'Новое дело')+'</h3><button class="x" data-sh="save" aria-label="Сохранить">✓</button></div>'+
+      '<p class="shnote">'+(x0?'Изменения будут во всех отмеченных днях, каждую неделю. Чтобы убрать дело из одного дня, снимите этот день и сохраните.':'Так будет каждую неделю.')+'</p>'+
       '<input class="big" id="jp-it" placeholder="Название" value="'+esc(st.t)+'">'+
       '<div class="frow"><span>Время</span><div class="chips"><input class="sel" type="time" id="jp-is" value="'+st.s+'"><input class="sel" type="time" id="jp-ie" value="'+st.e+'"></div></div>'+
-      '<div class="frow fcol"><span>'+(x0?'Дни (можно перенести или добавить ещё)':'В какие дни')+'</span><div class="chips">'+WD_S.map((w,i)=>'<button class="chip" data-day="'+i+'" aria-pressed="'+st.days.includes(i)+'">'+w+'</button>').join('')+'</div></div>'+
+      (diff?'<p class="shnote">В разные дни своё время: '+had.map(k=>{const y=S.tpl[WD[k]].find(x=>x.t===x0.t);return WD_S[k]+' '+y.s}).join(', ')+'. Если поменяете время здесь, оно станет одинаковым во всех отмеченных днях. Не трогаете время — у каждого дня останется своё.</p>':'')+
+      '<div class="frow fcol"><span>В какие дни</span><div class="chips">'+WD_S.map((w,i)=>'<button class="chip" data-day="'+i+'" aria-pressed="'+st.days.includes(i)+'">'+w+'</button>').join('')+'</div></div>'+
       '<div class="frow fcol"><span>Категория</span><div class="chips">'+catChips(st.c)+'</div></div>'+
       '<div class="frow"><span>Подпись</span><input class="sel wide" id="jp-in" placeholder="необязательно" value="'+esc(st.n)+'"></div>'+
-      '<div class="sh-acts">'+(x0?'<button class="btn danger" data-sh="del">Удалить по '+WD_P[i0]+'</button>':'')+'<button class="btn pri" data-sh="save">Сохранить</button></div>';
+      '<div class="sh-acts">'+(x0?'<button class="btn danger" data-sh="del">Удалить во всех днях</button>':'')+'<button class="btn pri" data-sh="save">Сохранить</button></div>';
   };
   openSheet(draw,(act,b)=>{
     if(act==='close'){closeSheet();return}
     if(b.dataset.day){read();const k=+b.dataset.day,ix=st.days.indexOf(k);if(ix>=0){if(st.days.length>1)st.days.splice(ix,1)}else st.days.push(k);draw();return}
-    if(b.dataset.c){read();st.c=b.dataset.c;draw();return}
-    if(act==='del'){if(b.dataset.sure){const tpl=clone(S.tpl);tpl[d]=(tpl[d]||[]).filter(x=>x.id!==id);saveTpl(tpl);closeSheet()}else{b.dataset.sure='1';b.textContent='Точно удалить?'}return}
+    if(b.dataset.c){read();st.c=b.dataset.c;catTouched=true;draw();return}
+    if(act==='del'){if(b.dataset.sure){const tpl=clone(S.tpl);had.forEach(k=>{tpl[WD[k]]=(tpl[WD[k]]||[]).filter(x=>x.t!==x0.t)});saveTpl(tpl);closeSheet()}else{b.dataset.sure='1';b.textContent='Точно удалить везде?'}return}
     if(act==='save'){
       read();const t=st.t.trim();if(!t){$('#jp-it').focus();return}
       if(mins(st.e)<mins(st.s))[st.s,st.e]=[st.e,st.s];
-      const tpl=clone(S.tpl);if(x0)tpl[d]=(tpl[d]||[]).filter(x=>x.id!==id);
-      st.days.slice().sort().forEach(k=>{const nd=WD[k],item=Object.assign({},x0||{},{id:(x0&&k===i0)?id:uid(nd+'x'),t,s:st.s,e:st.e,c:st.c,n:st.n});
-        tpl[nd]=(tpl[nd]||[]).concat([item]).sort((p,q)=>mins(p.s)-mins(q.s))});
+      const tpl=clone(S.tpl);
+      WD.forEach((dd,k)=>{
+        const on=st.days.includes(k),L=tpl[dd]||[];
+        if(x0&&had.includes(k)){
+          if(!on){tpl[dd]=L.filter(x=>x.t!==x0.t);return}
+          tpl[dd]=L.map(x=>x.t!==x0.t?x:Object.assign({},x,{t,c:(catTouched||k===i0)?st.c:x.c,n:(noteTouched||k===i0)?st.n:(x.n||''),s:(timeTouched||k===i0)?st.s:x.s,e:(timeTouched||k===i0)?st.e:x.e}));
+        }else if(on){tpl[dd]=L.concat([Object.assign({},x0||{},{id:uid(dd+'x'),t,s:st.s,e:st.e,c:st.c,n:st.n})])}
+        tpl[dd]=(tpl[dd]||[]).slice().sort((p,q)=>mins(p.s)-mins(q.s));
+      });
       saveTpl(tpl);closeSheet();
     }
   });
