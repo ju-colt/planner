@@ -559,12 +559,13 @@ body.jp-day{background:#EFE8DB url(assets/paper.jpg) 0 0/560px auto!important}
 #jp .sheet .seg.scope button{color:#25140C;opacity:1}
 #jp .sheet .seg.scope button[aria-pressed="true"]{background:#FFFDF8;box-shadow:0 1px 3px rgba(37,20,12,.18)}
 #jp .eseg{margin:0}
-#jp .wb{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-#jp .wbcol{padding:10px 6px;display:flex;flex-direction:column;gap:2px;min-width:0}
+#jp .wb{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+#jp .wbcol{padding:8px 4px;display:flex;flex-direction:column;gap:2px;min-width:0}
 #jp .wbcol h4{margin:0 0 4px;padding:0 4px;font-family:var(--f-head);font-weight:400;font-size:24px;line-height:1.35;-webkit-text-stroke:.3px currentColor;color:var(--cream)}
 #jp .wbi{width:100%;cursor:pointer}
 #jp .wbi .wt{overflow-wrap:break-word;-webkit-hyphens:auto;hyphens:auto}
 #jp .wbi.rest .wt{color:var(--muted)}
+@media (max-width:480px){#jp .wbcol .wi{grid-template-columns:7px minmax(0,1fr);gap:4px;padding:3px 2px;font-size:12px}#jp .wbcol .wi i{width:7px;height:7px}#jp .wbcol .wtime{font-size:10px;white-space:nowrap;letter-spacing:-.02em}#jp .wbcol h4{font-size:21px}}
 #jp .wbadd{margin-top:6px;border:1px dashed rgba(202,185,157,.45);background:none;border-radius:9px;padding:7px 4px;font-size:13px;font-weight:600;color:var(--muted);cursor:pointer}
 #jp .shnote{margin:-4px 0 0;font-size:13px;opacity:.7}
 #jp.day .wbcol h4{color:#25140C}
@@ -663,7 +664,7 @@ body:not(.jp-day){background:#3C2A1E url(assets/paper-cognac.jpg) 0 0/320px auto
       <span class="flbl" data-for="notes" style="--i:5;--x:66%" aria-hidden="true">Блокнот</span>
     </nav>
     <div id="jp-view"></div>
-    <footer class="foot"><span id="jp-status"></span><button class="linkbtn" data-act="logout" id="jp-logout">Сменить ключ</button><span style="width:100%;font-size:11.5px;opacity:.6">версия от 9 декабря · неделя по 3 дня</span></footer>
+    <footer class="foot"><span id="jp-status"></span><button class="linkbtn" data-act="logout" id="jp-logout">Сменить ключ</button><span style="width:100%;font-size:11.5px;opacity:.6">версия от 9 декабря · неделя по 4 дня</span></footer>
   </div>
 
   <button class="fab" id="jp-fab" hidden aria-label="Добавить">+</button>
