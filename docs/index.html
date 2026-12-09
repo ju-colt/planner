@@ -554,6 +554,13 @@ body.jp-day{background:#EFE8DB url(assets/paper.jpg) 0 0/560px auto!important}
 #jp .sched{display:flex;flex-direction:column;gap:6px;margin:6px 0 4px}
 #jp .seg.scope{display:flex;margin:0 0 12px}
 #jp .seg.scope button{flex:1}
+#jp .seg.sc3 button{padding-left:6px;padding-right:6px;font-size:13px}
+#jp .sheet .seg.scope{background:rgba(37,20,12,.1)}
+#jp .sheet .seg.scope button{color:#25140C;opacity:1}
+#jp .sheet .seg.scope button[aria-pressed="true"]{background:#FFFDF8;box-shadow:0 1px 3px rgba(37,20,12,.18)}
+#jp .eseg{margin:0}
+#jp .ovnote{display:flex;justify-content:space-between;align-items:center;gap:8px 12px;flex-wrap:wrap;padding:10px 14px;border:1px dashed rgba(202,185,157,.45);border-radius:14px;font-size:14px;color:var(--muted)}
+#jp .ovnote .linkbtn{font-size:14px}
 /* папки: надпись прямо на папке */
 #jp .fold .fl{background:none;box-shadow:none;padding:0 2px 2px;color:#EDE6D6;font-size:16px;font-weight:600;letter-spacing:.04em;line-height:1.2;text-shadow:0 1px 0 rgba(0,0,0,.55),0 0 10px rgba(0,0,0,.55),0 -1px 0 rgba(255,255,255,.08);white-space:normal;display:block;max-width:100%}
 #jp .fold.on .fl{background:none;box-shadow:none;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px}
@@ -641,7 +648,7 @@ body:not(.jp-day){background:#3C2A1E url(assets/paper-cognac.jpg) 0 0/320px auto
       <span class="flbl" data-for="notes" style="--i:5;--x:66%" aria-hidden="true">Блокнот</span>
     </nav>
     <div id="jp-view"></div>
-    <footer class="foot"><span id="jp-status"></span><button class="linkbtn" data-act="logout" id="jp-logout">Сменить ключ</button><span style="width:100%;font-size:11.5px;opacity:.6">версия от 9 декабря · без ключа</span></footer>
+    <footer class="foot"><span id="jp-status"></span><button class="linkbtn" data-act="logout" id="jp-logout">Сменить ключ</button><span style="width:100%;font-size:11.5px;opacity:.6">версия от 9 декабря · отдельные дни</span></footer>
   </div>
 
   <button class="fab" id="jp-fab" hidden aria-label="Добавить">+</button>
@@ -753,7 +760,7 @@ function buildDefault(){
   return T;
 }
 const DEF=buildDefault();
-const normTpl=t=>{const o={};WD.forEach(d=>{o[d]=Array.isArray(t&&t[d])?t[d].map(x=>/УНИВЕР/.test(x.t||'')?Object.assign({},x,{t:x.t.replace(/УНИВЕР/g,'Универ')}):x):clone(DEF[d])});if(t&&t._cats)o._cats=t._cats;if(t&&t._lists)o._lists=t._lists.map(l=>Object.assign({},l,{n:String(l.n).replace(/УНИВЕР/g,'Универ'),sp:l.sp==='self'?'rest':l.sp}));if(t&&t._wheel)o._wheel=t._wheel;return o};
+const normTpl=t=>{const o={};WD.forEach(d=>{o[d]=Array.isArray(t&&t[d])?t[d].map(x=>/УНИВЕР/.test(x.t||'')?Object.assign({},x,{t:x.t.replace(/УНИВЕР/g,'Универ')}):x):clone(DEF[d])});if(t&&t._cats)o._cats=t._cats;if(t&&t._lists)o._lists=t._lists.map(l=>Object.assign({},l,{n:String(l.n).replace(/УНИВЕР/g,'Универ'),sp:l.sp==='self'?'rest':l.sp}));if(t&&t._wheel)o._wheel=t._wheel;if(t&&t._dates&&typeof t._dates==='object')o._dates=t._dates;return o};
 const SEED_HABITS=[
   {name:'Пить воду',icon:'💧',color:'#2B3A55',goal:1000,unit:'мл',step:250,tod:'day',sphere:'body'},
   {name:'Читать',icon:'📖',color:'#85431E',goal:30,unit:'мин',step:10,tod:'day',sphere:'rest'},
@@ -764,7 +771,7 @@ const SEED_HABITS=[
 let S={tpl:clone(DEF),done:{},tasks:[],habits:[],hlog:{},hifz:undefined,notes:{notes:[],buy:[],ev:[]}};
 let hifzOK=false, hifzOld=false, notesOK=false, nmode='notes', mcur=null, calNote=null;
 let tmode='spheres', wper='week', wsel=null;
-let prevTab='day', tab='day', mode='list', sel=today(), editing=false, draft=null, KEY='', queue=[], flushing=false, seeded=false, showDone={}, openList=null;
+let escope='date', prevTab='day', tab='day', mode='list', sel=today(), editing=false, draft=null, KEY='', queue=[], flushing=false, seeded=false, showDone={}, openList=null;
 
 const LS='jp-planner-v2';
 function loadLocal(){
@@ -852,7 +859,12 @@ function commit(item,key){
 }
 
 /* ================= расписание: данные ================= */
-const itemsFor=date=>S.tpl[WD[wdIdx(date)]]||[];
+const dayOv=date=>(S.tpl._dates||{})[date];
+const itemsFor=date=>dayOv(date)||S.tpl[WD[wdIdx(date)]]||[];
+const dateLbl=date=>{const d=parse(date);return d.getDate()+' '+MG[d.getMonth()]};
+/* отдельные изменения на конкретную дату; старше 60 дней — убираем, чтобы таблица не разрасталась */
+function setDayOv(tpl,date,list){const o=Object.assign({},tpl._dates||{}),lim=addDays(today(),-60);Object.keys(o).forEach(k=>{if(k<lim)delete o[k]});
+  if(list)o[date]=list;else delete o[date];if(Object.keys(o).length)tpl._dates=o;else delete tpl._dates;return tpl}
 const checkables=date=>itemsFor(date).filter(x=>x.c!=='rest');
 function dayStats(date){const it=checkables(date),d=S.done[date]||{};return{n:it.filter(x=>d[x.id]).length,total:it.length}}
 function toggleItem(date,id){
@@ -942,6 +954,7 @@ function renderDay(){
   html+=weekStrip('day');
   if(editing){$('#jp-view').innerHTML=html+renderEdit(i);return}
   html+='<div class="seg" role="group" aria-label="Вид"><button data-mode="list" aria-pressed="'+(mode==='list')+'">Лента</button><button data-mode="grid" aria-pressed="'+(mode==='grid')+'">Шкала</button><button data-mode="week" aria-pressed="'+(mode==='week')+'">Неделя</button><button data-mode="month" aria-pressed="'+(mode==='month')+'">Месяц</button></div>';
+  if((mode==='list'||mode==='grid')&&dayOv(sel))html+='<div class="ovnote"><span>'+dateLbl(sel)+' изменён отдельно, другие '+WD_V[i]+' как обычно.</span><button class="linkbtn" data-act="unov">Вернуть как обычно</button></div>';
   if(mode==='list')html+=evStrip(sel)+renderFeed();else if(mode==='grid')html+=evStrip(sel)+renderGrid();else if(mode==='month')html+=renderMonth();else html+=renderWeekView();
   $('#jp-view').innerHTML=html;
 }
@@ -988,7 +1001,9 @@ function renderEdit(i){
   draft.forEach((x,j)=>{rows+='<li class="erow"><input type="time" data-j="'+j+'" data-f="s" value="'+x.s+'" aria-label="Начало"><input type="time" data-j="'+j+'" data-f="e" value="'+x.e+'" aria-label="Конец">'+
     '<input class="et" id="jp-et-'+x.id+'" data-j="'+j+'" data-f="t" value="'+esc(x.t)+'" aria-label="Название"><select data-j="'+j+'" data-f="c" aria-label="Категория">'+opts(x.c)+'</select>'+
     '<button class="del" data-del="'+j+'" aria-label="Удалить пункт">×</button></li>'});
-  return '<div class="card"><div class="editbar"><p>Шаблон для каждого дня «'+WD_F[i]+'»</p><div class="acts"><button class="btn" data-act="add">Добавить</button><button class="btn ghost" data-act="reset">Вернуть исходный</button><button class="btn ghost" data-act="cancel">Отмена</button><button class="btn pri" data-act="save">Сохранить</button></div></div><ul class="elist">'+rows+'</ul></div>';
+  const one=escope==='date';
+  return '<div class="seg scope eseg"><button data-escope="date" aria-pressed="'+one+'">Только '+dateLbl(sel)+'</button><button data-escope="week" aria-pressed="'+!one+'">'+WD_EVERY[i]+'</button></div>'+
+    '<div class="card"><div class="editbar"><p>'+(one?'Меняется только '+dateLbl(sel)+', '+WD_F[i].toLowerCase()+' на других неделях не трогаем':'Шаблон для каждого дня «'+WD_F[i]+'»')+'</p><div class="acts"><button class="btn" data-act="add">Добавить</button>'+(one?'<button class="btn ghost" data-act="reset">Как в обычный день</button>':'<button class="btn ghost" data-act="reset">Вернуть исходный</button>')+'<button class="btn ghost" data-act="cancel">Отмена</button><button class="btn pri" data-act="save">Сохранить</button></div></div><ul class="elist">'+rows+'</ul></div>';
 }
 
 /* ================= вкладка: привычки ================= */
@@ -1085,6 +1100,8 @@ function taskSheet(id,q0,l0,pre){
 /* ================= категории: имена и цвета ================= */
 const CAT_DEF={hifz:'#4C4530',quran:'#4C4530',ar:'#66391C',en:'#66391C',zad:'#66391C',work:'#877658',sara:'#25140C',sport:'#877658',onco:'#66391C',home:'#25140C',lesson:'#CAB99D'};
 const PAL=['#4C4530','#66391C','#877658','#CAB99D','#25140C'];
+const WD_EVERY=['Каждый понедельник','Каждый вторник','Каждую среду','Каждый четверг','Каждую пятницу','Каждую субботу','Каждое воскресенье'];
+const WD_V=['понедельники','вторники','среды','четверги','пятницы','субботы','воскресенья'];
 const WD_P=['понедельникам','вторникам','средам','четвергам','пятницам','субботам','воскресеньям'];
 const cov=()=>(S.tpl&&S.tpl._cats)||{};
 const cname=k=>(cov()[k]&&cov()[k].name)||CATS[k]||k;
@@ -1212,29 +1229,36 @@ function schedSheet(){
 }
 /* одно занятие в одном дне недели: перенести, изменить, удалить */
 function itemSheet(id){
-  const i0=wdIdx(sel),d0=WD[i0],x0=(S.tpl[d0]||[]).find(x=>x.id===id);if(!x0)return;
-  const st={t:x0.t,s:x0.s,e:x0.e,c:x0.c,n:x0.n||'',day:i0};
+  const i0=wdIdx(sel),d0=WD[i0],x0=itemsFor(sel).find(x=>x.id===id);if(!x0)return;
+  const st={t:x0.t,s:x0.s,e:x0.e,c:x0.c,n:x0.n||'',day:i0,sc:'date'};
   const read=()=>{st.t=$('#jp-it').value;st.s=$('#jp-is').value;st.e=$('#jp-ie').value;st.n=$('#jp-in').value};
   const draw=()=>{
     $('#jp-sheet').innerHTML='<div class="sh-top"><button class="x" data-sh="close" aria-label="Закрыть">×</button><h3>'+WD_F[i0]+'</h3><button class="x" data-sh="save" aria-label="Сохранить">✓</button></div>'+
-      '<div class="seg scope"><button aria-pressed="true">Только по '+WD_P[i0]+'</button><button data-sh="all" aria-pressed="false">Во всех днях</button></div>'+
+      '<div class="seg scope sc3"><button data-sc="date" aria-pressed="'+(st.sc==='date')+'">Только '+dateLbl(sel)+'</button><button data-sc="week" aria-pressed="'+(st.sc==='week')+'">По '+WD_P[i0]+'</button><button data-sh="all" aria-pressed="false">Во всех днях</button></div>'+
       '<input class="big" id="jp-it" value="'+esc(st.t)+'">'+
       '<div class="frow"><span>Время</span><div class="chips"><input class="sel" type="time" id="jp-is" value="'+st.s+'"><input class="sel" type="time" id="jp-ie" value="'+st.e+'"></div></div>'+
-      '<div class="frow"><span>Перенести на</span><div class="chips">'+WD_S.map((w,i)=>'<button class="chip" data-day="'+i+'" aria-pressed="'+(st.day===i)+'">'+w+'</button>').join('')+'</div></div>'+
+      (st.sc==='week'?'<div class="frow"><span>Перенести на</span><div class="chips">'+WD_S.map((w,i)=>'<button class="chip" data-day="'+i+'" aria-pressed="'+(st.day===i)+'">'+w+'</button>').join('')+'</div></div>':'')+
       '<div class="frow fcol"><span>Категория</span><div class="chips">'+catChips(st.c)+'</div></div>'+
       '<div class="frow"><span>Подпись</span><input class="sel wide" id="jp-in" placeholder="необязательно" value="'+esc(st.n)+'"></div>'+
-      '<div class="sh-acts"><button class="btn danger" data-sh="del">Удалить в этот день</button><button class="btn pri" data-sh="save">Сохранить</button></div>';
+      '<div class="sh-acts"><button class="btn danger" data-sh="del">'+(st.sc==='date'?'Удалить только '+dateLbl(sel):'Удалить по '+WD_P[i0])+'</button><button class="btn pri" data-sh="save">Сохранить</button></div>';
   };
   openSheet(draw,(act,b)=>{
     if(act==='close'){closeSheet();return}
+    if(b.dataset.sc){read();st.sc=b.dataset.sc;if(st.sc==='date')st.day=i0;draw();return}
     if(b.dataset.day){read();st.day=+b.dataset.day;draw();return}
     if(b.dataset.c){read();st.c=b.dataset.c;draw();return}
     if(act==='all'){const a=activities().find(y=>y.t===x0.t);closeSheet();if(a)actSheet(a);return}
-    if(act==='del'){if(b.dataset.sure){const tpl=clone(S.tpl);tpl[d0]=tpl[d0].filter(x=>x.id!==id);saveTpl(tpl);closeSheet()}else{b.dataset.sure='1';b.textContent='Точно удалить?'}return}
+    if(act==='del'){if(b.dataset.sure){const tpl=clone(S.tpl);
+        if(st.sc==='date')setDayOv(tpl,sel,itemsFor(sel).filter(x=>x.id!==id));
+        else{tpl[d0]=(tpl[d0]||[]).filter(x=>x.id!==id);if(dayOv(sel))setDayOv(tpl,sel,dayOv(sel).filter(x=>x.id!==id));}
+        saveTpl(tpl);closeSheet()}else{b.dataset.sure='1';b.textContent='Точно удалить?'}return}
     if(act==='save'){
       read();const t=st.t.trim();if(!t){$('#jp-it').focus();return}
       if(mins(st.e)<mins(st.s))[st.s,st.e]=[st.e,st.s];
+      if(st.sc==='date'){const tpl=clone(S.tpl),item=Object.assign({},x0,{t,s:st.s,e:st.e,c:st.c,n:st.n});
+        setDayOv(tpl,sel,itemsFor(sel).map(x=>x.id===id?item:x).sort((p,q)=>mins(p.s)-mins(q.s)));saveTpl(tpl);closeSheet();return}
       const tpl=clone(S.tpl),nd=WD[st.day];
+      if(dayOv(sel)){const item=Object.assign({},x0,{t,s:st.s,e:st.e,c:st.c,n:st.n});setDayOv(tpl,sel,nd===d0?dayOv(sel).map(x=>x.id===id?item:x).sort((p,q)=>mins(p.s)-mins(q.s)):dayOv(sel).filter(x=>x.id!==id));}
       tpl[d0]=tpl[d0].filter(x=>x.id!==id);
       const item=Object.assign({},x0,{t,s:st.s,e:st.e,c:st.c,n:st.n});
       if(nd!==d0&&(tpl[nd]||[]).some(x=>x.id===id))item.id=uid(nd+'x');
@@ -1627,6 +1651,7 @@ root.addEventListener('click',e=>{
   if(b.dataset.tedit){taskSheet(b.dataset.tedit);return}
   if(b.dataset.qdone){showDone[b.dataset.qdone]=!showDone[b.dataset.qdone];render();return}
   if(b.dataset.del!==undefined){draft.splice(+b.dataset.del,1);renderDay();return}
+  if(b.dataset.escope){if(!editing||b.dataset.escope===escope)return;escope=b.dataset.escope;draft=clone(escope==='date'?itemsFor(sel):(S.tpl[WD[wdIdx(sel)]]||[]));renderDay();return}
   const act=b.dataset.act,wd=WD[wdIdx(sel)];
   if(act==='theme'){setTheme(isDay()?'night':'day');return}
   if(act==='buyclear'){S.notes.buy=S.notes.buy.filter(x=>!x.done);saveNotes();render();return}
@@ -1639,13 +1664,14 @@ root.addEventListener('click',e=>{
   else if(act==='newlist')listSheet(null);
   else if(act==='rate')rateSheet();
   else if(act==='sched'){schedSheet();return}
-  else if(act==='edit'){editing=true;draft=clone(S.tpl[wd]);renderDay()}
+  else if(act==='edit'){editing=true;escope='date';draft=clone(itemsFor(sel));renderDay()}
+  else if(act==='unov'){saveTpl(setDayOv(clone(S.tpl),sel,null));render()}
   else if(act==='cancel'){editing=false;draft=null;render()}
-  else if(act==='reset'){draft=clone(DEF[wd]);renderDay()}
+  else if(act==='reset'){draft=clone(escope==='date'?(S.tpl[wd]||[]):DEF[wd]);renderDay()}
   else if(act==='add'){const last=draft[draft.length-1],s=last?last.e:'09:00';draft.push({id:wd+'x'+Date.now().toString(36),s,e:s,t:'',c:'ar',n:''});renderDay();const el=document.getElementById('jp-et-'+draft[draft.length-1].id);if(el)el.focus()}
   else if(act==='save'){
     const clean=draft.filter(x=>String(x.t).trim()).map(x=>{let s=x.s||'00:00',en=x.e||s;if(mins(en)<mins(s))[s,en]=[en,s];return Object.assign({},x,{s,e:en,t:String(x.t).trim()})}).sort((a,b)=>mins(a.s)-mins(b.s));
-    const tpl=clone(S.tpl);tpl[wd]=clean;editing=false;draft=null;commit({action:'template',template:tpl},'tpl');render();
+    const tpl=clone(S.tpl);if(escope==='date')setDayOv(tpl,sel,clean);else tpl[wd]=clean;editing=false;draft=null;commit({action:'template',template:tpl},'tpl');render();
   }
 });
 root.addEventListener('submit',e=>{e.preventDefault();const id=e.target.id;if(id==='jp-keyform')submitKey();else if(id==='jp-buy-form')addBuy();else if(id==='jp-ev-form')addEv()});
