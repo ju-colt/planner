@@ -543,7 +543,17 @@ body.jp-day{background:#EFE8DB url(assets/paper.jpg) 0 0/560px auto!important}
 #jp .sheet .seg.scope button{color:#25140C;opacity:1}
 #jp .sheet .seg.scope button[aria-pressed="true"]{background:#FFFDF8;box-shadow:0 1px 3px rgba(37,20,12,.18)}
 #jp .eseg{margin:0}
-#jp .wday{padding:0;overflow:hidden}
+#jp .wb{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#jp .wbcol{padding:10px 6px;display:flex;flex-direction:column;gap:2px;min-width:0}
+#jp .wbcol h4{margin:0 0 4px;padding:0 4px;font-family:var(--f-head);font-weight:400;font-size:24px;line-height:1.35;-webkit-text-stroke:.3px currentColor;color:var(--cream)}
+#jp .wbi{width:100%;cursor:pointer}
+#jp .wbi .wt{overflow-wrap:break-word;-webkit-hyphens:auto;hyphens:auto}
+#jp .wbi.rest .wt{color:var(--muted)}
+#jp .wbadd{margin-top:6px;border:1px dashed rgba(202,185,157,.45);background:none;border-radius:9px;padding:7px 4px;font-size:13px;font-weight:600;color:var(--muted);cursor:pointer}
+#jp .shnote{margin:-4px 0 0;font-size:13px;opacity:.7}
+#jp.day .wbcol h4{color:#25140C}
+#jp.day .wbcol{background:rgba(255,252,246,.42)}
+
 #jp .wdh{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px}
 #jp .wdh h3{margin:0;font-family:var(--f-head);font-weight:400;font-size:28px;line-height:1.4;-webkit-text-stroke:.4px currentColor;color:var(--cream)}
 #jp .wdh h3 small{font-family:var(--f-body);font-size:14px;color:var(--muted);-webkit-text-stroke:0;margin-left:6px}
@@ -637,7 +647,7 @@ body:not(.jp-day){background:#3C2A1E url(assets/paper-cognac.jpg) 0 0/320px auto
       <span class="flbl" data-for="notes" style="--i:5;--x:66%" aria-hidden="true">Блокнот</span>
     </nav>
     <div id="jp-view"></div>
-    <footer class="foot"><span id="jp-status"></span><button class="linkbtn" data-act="logout" id="jp-logout">Сменить ключ</button><span style="width:100%;font-size:11.5px;opacity:.6">версия от 9 декабря · неделя целиком</span></footer>
+    <footer class="foot"><span id="jp-status"></span><button class="linkbtn" data-act="logout" id="jp-logout">Сменить ключ</button><span style="width:100%;font-size:11.5px;opacity:.6">версия от 9 декабря · неделя по 3 дня</span></footer>
   </div>
 
   <button class="fab" id="jp-fab" hidden aria-label="Добавить">+</button>
@@ -940,7 +950,7 @@ function cheer(n,total){
 /* ================= вкладка: расписание ================= */
 function renderDay(){
   const i=wdIdx(sel),s=dayStats(sel);
-  let html=header('Расписание',{left:'',links:editing?'':'<button class="linkh" data-act="sched">всё расписание</button><button class="linkh" data-act="edit">изменить день</button><button class="linkh" data-act="wedit">изменить неделю</button>'});
+  let html=header('Расписание',{left:'',links:editing?'':'<button class="linkh" data-act="edit">изменить день</button><button class="linkh" data-act="wedit">изменить неделю</button>'});
   html+=weekStrip('day');
   if(editing){$('#jp-view').innerHTML=html+(wedit?renderWeekEdit():renderEdit(i));return}
   html+='<div class="seg" role="group" aria-label="Вид"><button data-mode="list" aria-pressed="'+(mode==='list')+'">Лента</button><button data-mode="grid" aria-pressed="'+(mode==='grid')+'">Шкала</button><button data-mode="week" aria-pressed="'+(mode==='week')+'">Неделя</button><button data-mode="month" aria-pressed="'+(mode==='month')+'">Месяц</button></div>';
@@ -993,17 +1003,44 @@ function erows(list,wd){
     '<button class="del"'+w+' data-del="'+j+'" aria-label="Удалить пункт">×</button></li>'});
   return rows;
 }
-/* вся неделя на одном экране */
-function wdraftFrom(sc){const m=mondayOf(sel),o={};WD.forEach((d,i)=>{o[d]=clone(sc==='week'?itemsFor(addDays(m,i)):(S.tpl[d]||[]))});return o}
+/* вся неделя на одном экране: по 3 дня в ряд */
 function renderWeekEdit(){
-  const m=mondayOf(sel),one=wscope==='week',rng=parse(m).getDate()+'–'+dateLbl(addDays(m,6));
-  const acts='<div class="acts"><button class="btn ghost" data-act="wreset">'+(one?'Неделя как обычно':'Вернуть исходный')+'</button><button class="btn ghost" data-act="wcancel">Отмена</button><button class="btn pri" data-act="wsave">Сохранить неделю</button></div>';
-  let days='';
-  WD.forEach((d,i)=>{const date=addDays(m,i);
-    days+='<div class="card wday"><div class="wdh"><h3>'+WD_F[i]+(one?' <small>'+dateLbl(date)+'</small>':'')+'</h3><button class="btn" data-act="wadd" data-wd="'+d+'">Добавить</button></div><ul class="elist">'+erows(wdraft[d],d)+'</ul>'+(wdraft[d].length?'':'<p class="wempty">Пусто</p>')+'</div>'});
-  return '<div class="seg scope eseg"><button data-wscope="week" aria-pressed="'+one+'">Только '+rng+'</button><button data-wscope="all" aria-pressed="'+!one+'">Каждую неделю</button></div>'+
-    '<div class="card"><div class="editbar"><p>'+(one?'Меняется только неделя '+rng+', остальные недели как обычно':'Меняется шаблон: так будет каждую неделю')+'</p>'+acts+'</div></div>'+days+
-    '<div class="card"><div class="editbar">'+acts+'</div></div>';
+  const col=(d,i)=>{const L=S.tpl[d]||[];
+    return '<div class="card wbcol"><h4>'+WD_S[i]+'</h4>'+L.map(x=>'<button class="wi wbi c-'+x.c+(x.c==='rest'?' rest':'')+'" data-wi="'+x.id+'" data-wd="'+d+'"><i></i><span><span class="wtime">'+x.s+'–'+x.e+'</span><span class="wt">'+esc(x.t)+'</span></span></button>').join('')+
+      '<button class="wbadd" data-act="wadd" data-wd="'+d+'">+ добавить</button></div>'};
+  return '<div class="card"><div class="editbar"><p>Постоянное расписание: что поменяете здесь, будет так каждую неделю. Нажмите на дело, чтобы изменить его.</p><div class="acts"><button class="btn pri" data-act="wdone">Готово</button></div></div></div>'+
+    '<div class="wb">'+WD.map(col).join('')+'</div>'+
+    '<div class="card"><div class="editbar"><div class="acts"><button class="btn pri" data-act="wdone">Готово</button></div></div></div>';
+}
+/* одно дело в постоянном расписании: изменить, перенести, добавить сразу в несколько дней */
+function wkItemSheet(d,id){
+  const x0=id?(S.tpl[d]||[]).find(x=>x.id===id):null;if(id&&!x0)return;
+  const i0=WD.indexOf(d),st=x0?{t:x0.t,s:x0.s,e:x0.e,c:x0.c,n:x0.n||'',days:[i0]}:{t:'',s:'09:00',e:'10:00',c:'ar',n:'',days:[i0]};
+  const read=()=>{st.t=$('#jp-it').value;st.s=$('#jp-is').value;st.e=$('#jp-ie').value;st.n=$('#jp-in').value};
+  const draw=()=>{
+    $('#jp-sheet').innerHTML='<div class="sh-top"><button class="x" data-sh="close" aria-label="Закрыть">×</button><h3>'+(x0?WD_F[i0]:'Новое дело')+'</h3><button class="x" data-sh="save" aria-label="Сохранить">✓</button></div>'+
+      '<p class="shnote">Так будет каждую неделю.</p>'+
+      '<input class="big" id="jp-it" placeholder="Название" value="'+esc(st.t)+'">'+
+      '<div class="frow"><span>Время</span><div class="chips"><input class="sel" type="time" id="jp-is" value="'+st.s+'"><input class="sel" type="time" id="jp-ie" value="'+st.e+'"></div></div>'+
+      '<div class="frow fcol"><span>'+(x0?'Дни (можно перенести или добавить ещё)':'В какие дни')+'</span><div class="chips">'+WD_S.map((w,i)=>'<button class="chip" data-day="'+i+'" aria-pressed="'+st.days.includes(i)+'">'+w+'</button>').join('')+'</div></div>'+
+      '<div class="frow fcol"><span>Категория</span><div class="chips">'+catChips(st.c)+'</div></div>'+
+      '<div class="frow"><span>Подпись</span><input class="sel wide" id="jp-in" placeholder="необязательно" value="'+esc(st.n)+'"></div>'+
+      '<div class="sh-acts">'+(x0?'<button class="btn danger" data-sh="del">Удалить по '+WD_P[i0]+'</button>':'')+'<button class="btn pri" data-sh="save">Сохранить</button></div>';
+  };
+  openSheet(draw,(act,b)=>{
+    if(act==='close'){closeSheet();return}
+    if(b.dataset.day){read();const k=+b.dataset.day,ix=st.days.indexOf(k);if(ix>=0){if(st.days.length>1)st.days.splice(ix,1)}else st.days.push(k);draw();return}
+    if(b.dataset.c){read();st.c=b.dataset.c;draw();return}
+    if(act==='del'){if(b.dataset.sure){const tpl=clone(S.tpl);tpl[d]=(tpl[d]||[]).filter(x=>x.id!==id);saveTpl(tpl);closeSheet()}else{b.dataset.sure='1';b.textContent='Точно удалить?'}return}
+    if(act==='save'){
+      read();const t=st.t.trim();if(!t){$('#jp-it').focus();return}
+      if(mins(st.e)<mins(st.s))[st.s,st.e]=[st.e,st.s];
+      const tpl=clone(S.tpl);if(x0)tpl[d]=(tpl[d]||[]).filter(x=>x.id!==id);
+      st.days.slice().sort().forEach(k=>{const nd=WD[k],item=Object.assign({},x0||{},{id:(x0&&k===i0)?id:uid(nd+'x'),t,s:st.s,e:st.e,c:st.c,n:st.n});
+        tpl[nd]=(tpl[nd]||[]).concat([item]).sort((p,q)=>mins(p.s)-mins(q.s))});
+      saveTpl(tpl);closeSheet();
+    }
+  });
 }
 function renderEdit(i){
   const rows=erows(draft);
@@ -1657,7 +1694,7 @@ root.addEventListener('click',e=>{
   if(b.dataset.tedit){taskSheet(b.dataset.tedit);return}
   if(b.dataset.qdone){showDone[b.dataset.qdone]=!showDone[b.dataset.qdone];render();return}
   if(b.dataset.del!==undefined){(b.dataset.wd?wdraft[b.dataset.wd]:draft).splice(+b.dataset.del,1);renderDay();return}
-  if(b.dataset.wscope){if(!wedit||b.dataset.wscope===wscope)return;wscope=b.dataset.wscope;wdraft=wdraftFrom(wscope);renderDay();return}
+  if(b.dataset.wi){wkItemSheet(b.dataset.wd,b.dataset.wi);return}
   if(b.dataset.escope){if(!editing||b.dataset.escope===escope)return;escope=b.dataset.escope;draft=clone(escope==='date'?itemsFor(sel):(S.tpl[WD[wdIdx(sel)]]||[]));renderDay();return}
   const act=b.dataset.act,wd=WD[wdIdx(sel)];
   if(act==='theme'){setTheme(isDay()?'night':'day');return}
@@ -1674,16 +1711,9 @@ root.addEventListener('click',e=>{
   else if(act==='edit'){editing=true;escope='date';draft=clone(itemsFor(sel));renderDay()}
   else if(act==='unov'){saveTpl(setDayOv(clone(S.tpl),sel,null));render()}
   else if(act==='cancel'){editing=false;draft=null;render()}
-  else if(act==='wedit'){editing=true;wedit=true;wscope='week';wdraft=wdraftFrom('week');renderDay()}
-  else if(act==='wcancel'){editing=false;wedit=false;wdraft=null;render()}
-  else if(act==='wreset'){if(wscope==='week')wdraft=wdraftFrom('all');else WD.forEach(d=>{wdraft[d]=clone(DEF[d]||[])});renderDay()}
-  else if(act==='wadd'){const d=b.dataset.wd,L=wdraft[d],last=L[L.length-1],s0=last?last.e:'09:00';L.push({id:d+'x'+Date.now().toString(36),s:s0,e:s0,t:'',c:'ar',n:''});renderDay();const el=document.getElementById('jp-et-'+L[L.length-1].id);if(el)el.focus()}
-  else if(act==='wsave'){
-    const tpl=clone(S.tpl),m=mondayOf(sel),norm=L=>L.map(x=>[x.s,x.e,x.t,x.c,x.n||'']).join('|');
-    WD.forEach((d,i)=>{const clean=cleanList(wdraft[d]);
-      if(wscope==='all')tpl[d]=clean;else{const date=addDays(m,i);setDayOv(tpl,date,norm(clean)===norm(tpl[d]||[])?null:clean)}});
-    editing=false;wedit=false;wdraft=null;commit({action:'template',template:tpl},'tpl');render();
-  }
+  else if(act==='wedit'){editing=true;wedit=true;renderDay();window.scrollTo({top:0})}
+  else if(act==='wdone'){editing=false;wedit=false;render()}
+  else if(act==='wadd'){wkItemSheet(b.dataset.wd,null)}
   else if(act==='reset'){draft=clone(escope==='date'?(S.tpl[wd]||[]):DEF[wd]);renderDay()}
   else if(act==='add'){const last=draft[draft.length-1],s=last?last.e:'09:00';draft.push({id:wd+'x'+Date.now().toString(36),s,e:s,t:'',c:'ar',n:''});renderDay();const el=document.getElementById('jp-et-'+draft[draft.length-1].id);if(el)el.focus()}
   else if(act==='save'){
