@@ -582,6 +582,19 @@ body.jp-day{background:#EFE8DB url(assets/paper.jpg) 0 0/560px auto!important}
 #jp .ritem.radd{grid-template-columns:1fr;justify-items:start}
 #jp .ritem.radd b{color:var(--gold)}
 #jp .cnew{border-style:dashed!important}
+#jp .fadds{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+#jp .fadd{flex:1;min-width:140px;border:1px dashed rgba(202,185,157,.45);background:none;border-radius:14px;padding:12px;font:600 15px var(--f-body);color:var(--gold);cursor:pointer}
+#jp .fadd.fres{flex:0 1 auto;color:var(--muted)}
+#jp.day .fadd{color:#66391C;border-color:rgba(102,57,28,.4)}
+#jp.day .fadd.fres{color:#877658}
+#jp .fhead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;width:100%}
+#jp .fhead .linkbtn{font-size:14px}
+#jp .sh-al{display:flex;gap:8px;flex-wrap:wrap}
+#jp #jp-sheet .ritem b{color:#25140C}
+#jp #jp-sheet .ritem small{color:#877658}
+#jp #jp-sheet .ritem em{color:#877658}
+#jp #jp-sheet .ritem{border-color:rgba(37,20,12,.12)}
+#jp #jp-sheet .ritem.radd b{color:#66391C}
 #jp .cwrap{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
 #jp .cwheel{position:relative;width:180px;height:180px;flex:none;border-radius:50%;background:radial-gradient(circle closest-side,#fff,rgba(255,255,255,0)),conic-gradient(red,#ff0,lime,cyan,blue,#f0f,red);touch-action:none;cursor:crosshair;box-shadow:0 0 0 1px rgba(37,20,12,.25)}
 #jp .cwheel::after{content:'';position:absolute;inset:0;border-radius:50%;background:#000;opacity:var(--v,0);pointer-events:none}
@@ -678,7 +691,7 @@ body:not(.jp-day){background:#3C2A1E url(assets/paper-cognac.jpg) 0 0/320px auto
       <span class="flbl" data-for="notes" style="--i:5;--x:66%" aria-hidden="true">Блокнот</span>
     </nav>
     <div id="jp-view"></div>
-    <footer class="foot"><span id="jp-status"></span><button class="linkbtn" data-act="logout" id="jp-logout">Сменить ключ</button><span style="width:100%;font-size:11.5px;opacity:.6">версия от 19 декабря · колесо палитры</span></footer>
+    <footer class="foot"><span id="jp-status"></span><button class="linkbtn" data-act="logout" id="jp-logout">Сменить ключ</button><span style="width:100%;font-size:11.5px;opacity:.6">версия от 19 декабря · удобное расписание</span></footer>
   </div>
 
   <button class="fab" id="jp-fab" hidden aria-label="Добавить">+</button>
@@ -981,7 +994,7 @@ function cheer(n,total){
 /* ================= вкладка: расписание ================= */
 function renderDay(){
   const i=wdIdx(sel),s=dayStats(sel);
-  let html=header('Расписание',{left:'',links:editing?'':'<button class="linkh" data-act="edit">изменить день</button><button class="linkh" data-act="wedit">изменить неделю</button>'});
+  let html=header('Расписание',{left:'',links:editing?'':'<button class="linkh" data-act="wedit">изменить неделю</button>'});
   html+=weekStrip('day');
   if(editing){$('#jp-view').innerHTML=html+(wedit?renderWeekEdit():renderEdit(i));return}
   html+='<div class="seg" role="group" aria-label="Вид"><button data-mode="list" aria-pressed="'+(mode==='list')+'">Лента</button><button data-mode="grid" aria-pressed="'+(mode==='grid')+'">Шкала</button><button data-mode="week" aria-pressed="'+(mode==='week')+'">Неделя</button><button data-mode="month" aria-pressed="'+(mode==='month')+'">Месяц</button></div>';
@@ -997,7 +1010,8 @@ function renderFeed(){
       (rest?'':'<button class="cb'+(on?' on':'')+'" data-tick="'+x.id+'" aria-pressed="'+on+'" aria-label="'+esc(x.t)+'">'+CHECK+'</button>')+
       '<button class="tx" data-iedit="'+x.id+'"><b>'+esc(x.t)+'</b>'+(rest?'':'<small>'+CLOCK+x.s+' – '+x.e+'</small>')+(x.n&&!rest?'<span class="nt">'+esc(x.n)+'</span>':'')+'</button></div></div>';
   });
-  return '<div class="card feed">'+(h||'<div class="empty"><p>На этот день ничего не запланировано</p></div>')+'</div>';
+  const foot='<div class="fadds"><button class="fadd" data-act="addday">+ добавить дело</button>'+(dayOv(sel)?'<button class="fadd fres" data-act="unov">вернуть обычный день</button>':'')+'</div>';
+  return '<div class="card feed">'+(h||'<div class="empty"><p>На этот день ничего не запланировано</p></div>')+foot+'</div>';
 }
 function renderGrid(){
   const items=itemsFor(sel),d=S.done[sel]||{};
@@ -1061,7 +1075,7 @@ function wkItemSheet(d,id){
       '<div class="frow"><span>Время</span><div class="chips"><input class="sel" type="time" id="jp-is" value="'+st.s+'"><input class="sel" type="time" id="jp-ie" value="'+st.e+'"></div></div>'+
       (diff?'<p class="shnote">В разные дни своё время: '+had.map(k=>{const y=S.tpl[WD[k]].find(x=>x.t===x0.t);return WD_S[k]+' '+y.s}).join(', ')+'. Если поменяете время здесь, оно станет одинаковым во всех отмеченных днях. Не трогаете время — у каждого дня останется своё.</p>':'')+
       '<div class="frow fcol"><span>В какие дни</span><div class="chips">'+WD_S.map((w,i)=>'<button class="chip" data-day="'+i+'" aria-pressed="'+st.days.includes(i)+'">'+w+'</button>').join('')+'</div></div>'+
-      '<div class="frow fcol"><span>Категория</span><div class="chips">'+catChips(st.c,true)+'</div></div>'+
+      '<div class="frow fcol"><span class="fhead">Категория<button class="linkbtn" data-catmgr="1">настроить</button></span><div class="chips">'+catChips(st.c,true)+'</div></div>'+
       '<div class="frow"><span>Подпись</span><input class="sel wide" id="jp-in" placeholder="необязательно" value="'+esc(st.n)+'"></div>'+
       '<div class="sh-acts">'+(x0?'<button class="btn danger" data-sh="del">Удалить во всех днях</button>':'')+'<button class="btn pri" data-sh="save">Сохранить</button></div>';
   };
@@ -1070,6 +1084,7 @@ function wkItemSheet(d,id){
     if(b.dataset.day){read();const k=+b.dataset.day,ix=st.days.indexOf(k);if(ix>=0){if(st.days.length>1)st.days.splice(ix,1)}else st.days.push(k);draw();return}
     if(b.dataset.c){read();st.c=b.dataset.c;catTouched=true;draw();return}
     if(b.dataset.newcat){read();const h=sheetHandler;catSheet(null,key=>{if(key){st.c=key;catTouched=true}openSheet(draw,h)});return}
+    if(b.dataset.catmgr){read();const h=sheetHandler;catsSheet(()=>{if(st.c!=='rest'&&!catKeys().includes(st.c))st.c=catKeys().includes('home')?'home':(catKeys()[0]||'rest');openSheet(draw,h)});return}
     if(act==='del'){if(b.dataset.sure){const tpl=clone(S.tpl);had.forEach(k=>{tpl[WD[k]]=(tpl[WD[k]]||[]).filter(x=>x.t!==x0.t)});saveTpl(tpl);closeSheet()}else{b.dataset.sure='1';b.textContent='Точно удалить везде?'}return}
     if(act==='save'){
       read();const t=st.t.trim();if(!t){$('#jp-it').focus();return}
@@ -1193,13 +1208,15 @@ const WD_V=['понедельники','вторники','среды','четв
 const WD_P=['понедельникам','вторникам','средам','четвергам','пятницам','субботам','воскресеньям'];
 const cov=()=>(S.tpl&&S.tpl._cats)||{};
 const ucats=()=>Object.keys(cov()).filter(k=>cov()[k]&&cov()[k].custom);
-const catKeys=()=>Object.keys(CAT_DEF).concat(ucats());
+const catHidden=k=>!!(cov()[k]&&cov()[k].hidden);
+const catKeys=()=>Object.keys(CAT_DEF).filter(k=>!catHidden(k)).concat(ucats());
+const allCatKeys=()=>Object.keys(CAT_DEF).concat(ucats());
 const cname=k=>(cov()[k]&&cov()[k].name)||CATS[k]||k;
 const ccolor=k=>recol(cov()[k]&&cov()[k].color)||CAT_DEF[k]||'#25140C';
 function isLight(c){const n=parseInt(String(c).slice(1),16);if(isNaN(n))return false;return ((n>>16&255)*0.299+(n>>8&255)*0.587+(n&255)*0.114)/255>0.55}
 function applyCats(){
   let css='';
-  catKeys().forEach(k=>{const c=ccolor(k),l=isLight(c);css+='#jp .c-'+k+'{--cc:'+c+';--ct:'+(l?'#150C0C':'#F0E9DA')+'}';if(l)css+='#jp .c-'+k+' .cb.on svg path{stroke:#F0E9DA}'});
+  allCatKeys().forEach(k=>{const c=ccolor(k),l=isLight(c);css+='#jp .c-'+k+'{--cc:'+c+';--ct:'+(l?'#150C0C':'#F0E9DA')+'}';if(l)css+='#jp .c-'+k+' .cb.on svg path{stroke:#F0E9DA}'});
   let el=document.getElementById('jp-cats');if(!el){el=document.createElement('style');el.id='jp-cats';root.appendChild(el)}
   el.textContent=css;
 }
@@ -1286,6 +1303,23 @@ function actSheet(a){
     }
   });
 }
+/* все категории в одном окне: изменить, удалить, добавить; можно открыть прямо из окна дела */
+function catsSheet(onDone){
+  const cnt=k=>WD.reduce((n,d)=>n+(S.tpl[d]||[]).filter(x=>x.c===k).length,0);
+  const back=()=>catsSheet(onDone);
+  const draw=()=>{const hid=Object.keys(CAT_DEF).filter(catHidden);
+    $('#jp-sheet').innerHTML='<div class="sh-top"><button class="x" data-sh="close" aria-label="Закрыть">×</button><h3>Категории</h3><button class="x" data-sh="close" aria-label="Готово">✓</button></div>'+
+      '<div class="rlist catm"><button class="ritem radd" data-sh="cnew"><span><b>+ Новая категория</b></span></button>'+
+      catKeys().map(k=>{const n=cnt(k);return '<button class="ritem c-'+k+'" data-ck="'+k+'"><i></i><span><b>'+esc(cname(k))+'</b><small>'+n+' '+plural(n,'занятие','занятия','занятий')+'</small></span><em>›</em></button>'}).join('')+'</div>'+
+      (hid.length?'<button class="linkbtn" data-sh="unhide">Вернуть удалённые: '+hid.map(k=>esc(CATS[k])).join(', ')+'</button>':'')+
+      '<div class="sh-acts"><span></span><button class="btn pri" data-sh="close">Готово</button></div>'};
+  openSheet(draw,(act,b)=>{
+    if(act==='close'){if(onDone)onDone();else closeSheet();return}
+    if(act==='cnew'){catSheet(null,back);return}
+    if(b.dataset.ck){catSheet(b.dataset.ck,back);return}
+    if(act==='unhide'){const tpl=clone(S.tpl);tpl._cats=Object.assign({},tpl._cats);Object.keys(tpl._cats).forEach(k=>{if(tpl._cats[k]&&tpl._cats[k].hidden)delete tpl._cats[k]});saveTpl(tpl);applyCats();draw();return}
+  });
+}
 /* цвет: шестнадцатеричный ↔ HSV, для колеса палитры */
 function hex2hsv(c){const n=parseInt(String(c).slice(1),16);if(isNaN(n))return{h:0,s:0,v:.5};const r=(n>>16&255)/255,g=(n>>8&255)/255,b=(n&255)/255,mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn;
   let h=0;if(d){if(mx===r)h=((g-b)/d)%6;else if(mx===g)h=(b-r)/d+2;else h=(r-g)/d+4;h*=60;if(h<0)h+=360}return{h,s:mx?d/mx:0,v:mx}}
@@ -1308,7 +1342,7 @@ function catSheet(k,onDone){
         '<div class="cside"><label class="cvl">Яркость<input type="range" id="jp-cv" min="10" max="100" value="'+Math.round(st.v*100)+'"></label><span class="csw" id="jp-csw" style="background:'+st.color+'"></span><input class="sel chex" id="jp-chex" value="'+st.color+'" maxlength="7" aria-label="Код цвета"></div></div>'+
       '<div class="frow fcol"><span>Сфера в колесе баланса</span><div class="chips">'+sphChips(st.sp)+'</div></div>'+
       '<div class="sh-prev" style="--cc:'+st.color+';--ct:'+(isLight(st.color)?'#150C0C':'#F0E9DA')+'"><b>'+esc(st.name||'Новая категория')+'</b><small>так будут выглядеть блоки этой категории</small></div>'+
-      '<div class="sh-acts">'+(isNew?'<span></span>':custom?'<button class="btn danger" data-sh="cdel">Удалить категорию</button>':'<button class="btn" data-sh="reset">Вернуть исходный</button>')+'<button class="btn pri" data-sh="save">Сохранить</button></div>';
+      '<div class="sh-acts">'+(isNew?'<span></span>':'<span class="sh-al">'+(!custom&&cov()[k]?'<button class="btn" data-sh="reset">Вернуть исходный</button>':'')+'<button class="btn danger" data-sh="cdel">Удалить категорию</button></span>')+'<button class="btn pri" data-sh="save">Сохранить</button></div>';
     const w=$('#jp-cw'),pick=e=>{const r=w.getBoundingClientRect(),R=r.width/2,dx=e.clientX-r.left-R,dy=e.clientY-r.top-R;st.h=(Math.atan2(dx,-dy)*180/Math.PI+360)%360;st.s=Math.min(1,Math.hypot(dx,dy)/R);if(st.v<.25)st.v=.6,$('#jp-cv').value=60;upd()};
     w.addEventListener('pointerdown',e=>{e.preventDefault();try{w.setPointerCapture(e.pointerId)}catch(_){}pick(e)});
     w.addEventListener('pointermove',e=>{if(w.hasPointerCapture&&w.hasPointerCapture(e.pointerId))pick(e)});
@@ -1320,11 +1354,12 @@ function catSheet(k,onDone){
     if(act==='close'){done(null);return}
     if(b.dataset.col){st.name=$('#jp-cn').value;st.color=b.dataset.col;Object.assign(st,hex2hsv(st.color));draw();return}
     if(b.dataset.sp!==undefined){st.name=$('#jp-cn').value;st.sp=b.dataset.sp;draw();return}
-    if(act==='reset'){const tpl=clone(S.tpl);if(tpl._cats){tpl._cats=Object.assign({},tpl._cats);delete tpl._cats[k]}saveTpl(tpl);closeSheet();return}
-    if(act==='cdel'){const n=used();if(n&&!b.dataset.sure){b.dataset.sure='1';b.textContent=n+' '+plural(n,'занятие','занятия','занятий')+' станут «Дом». Удалить?';return}
-      const tpl=clone(S.tpl);WD.forEach(d=>{tpl[d]=(tpl[d]||[]).map(x=>x.c===k?Object.assign({},x,{c:'home'}):x)});
-      if(tpl._dates){const o={};Object.keys(tpl._dates).forEach(dt=>{o[dt]=tpl._dates[dt].map(x=>x.c===k?Object.assign({},x,{c:'home'}):x)});tpl._dates=o}
-      tpl._cats=Object.assign({},tpl._cats);delete tpl._cats[k];saveTpl(tpl);closeSheet();return}
+    if(act==='reset'){const tpl=clone(S.tpl);if(tpl._cats){tpl._cats=Object.assign({},tpl._cats);delete tpl._cats[k]}saveTpl(tpl);applyCats();done(null);return}
+    if(act==='cdel'){const fb=catKeys().find(x=>x!==k&&x==='home')||catKeys().find(x=>x!==k)||'rest',n=used();
+      if(!b.dataset.sure){b.dataset.sure='1';b.textContent=n?n+' '+plural(n,'занятие','занятия','занятий')+' станут «'+cname(fb)+'». Удалить?':'Точно удалить?';return}
+      const tpl=clone(S.tpl);WD.forEach(d=>{tpl[d]=(tpl[d]||[]).map(x=>x.c===k?Object.assign({},x,{c:fb}):x)});
+      if(tpl._dates){const o={};Object.keys(tpl._dates).forEach(dt=>{o[dt]=tpl._dates[dt].map(x=>x.c===k?Object.assign({},x,{c:fb}):x)});tpl._dates=o}
+      tpl._cats=Object.assign({},tpl._cats);if(custom)delete tpl._cats[k];else tpl._cats[k]={hidden:1};saveTpl(tpl);applyCats();done(null);return}
     if(act==='save'){st.name=$('#jp-cn').value.trim()||(isNew?'':CATS[k]);if(!st.name){$('#jp-cn').focus();return}
       const tpl=clone(S.tpl);tpl._cats=Object.assign({},tpl._cats);tpl._cats[k]=Object.assign({name:st.name,color:st.color,sp:st.sp},custom?{custom:1}:{});saveTpl(tpl);applyCats();done(k)}
   });
@@ -1371,7 +1406,7 @@ function itemSheet(id,intoDraft){
       '<input class="big" id="jp-it" placeholder="Название" value="'+esc(st.t)+'">'+
       '<div class="frow"><span>Время</span><div class="chips"><input class="sel" type="time" id="jp-is" value="'+st.s+'"><input class="sel" type="time" id="jp-ie" value="'+st.e+'"></div></div>'+clashBox()+
       (st.sc==='week'?'<div class="frow"><span>Перенести на</span><div class="chips">'+WD_S.map((w,i)=>'<button class="chip" data-day="'+i+'" aria-pressed="'+(st.day===i)+'">'+w+'</button>').join('')+'</div></div>':'')+
-      '<div class="frow fcol"><span>Категория</span><div class="chips">'+catChips(st.c,true)+'</div></div>'+
+      '<div class="frow fcol"><span class="fhead">Категория<button class="linkbtn" data-catmgr="1">настроить</button></span><div class="chips">'+catChips(st.c,true)+'</div></div>'+
       '<div class="frow"><span>Подпись</span><input class="sel wide" id="jp-in" placeholder="необязательно" value="'+esc(st.n)+'"></div>'+
       '<div class="sh-acts">'+(isNew?'':'<button class="btn danger" data-sh="del">'+(st.sc==='date'?'Удалить только '+dateLbl(sel):'Удалить по '+WD_P[i0])+'</button>')+'<button class="btn pri" data-sh="save">Сохранить</button></div>';
     ['#jp-is','#jp-ie'].forEach(q=>{const el=$(q);if(el)el.addEventListener('change',()=>{read();draw()})});
@@ -1383,6 +1418,7 @@ function itemSheet(id,intoDraft){
     if(b.dataset.day){read();st.day=+b.dataset.day;draw();return}
     if(b.dataset.c){read();st.c=b.dataset.c;draw();return}
     if(b.dataset.newcat){read();const h=sheetHandler;catSheet(null,key=>{if(key)st.c=key;openSheet(draw,h)});return}
+    if(b.dataset.catmgr){read();const h=sheetHandler;catsSheet(()=>{if(st.c!=='rest'&&!catKeys().includes(st.c))st.c=catKeys().includes('home')?'home':(catKeys()[0]||'rest');openSheet(draw,h)});return}
     if(act==='all'){const a=activities().find(y=>y.t===x0.t);closeSheet();if(a)actSheet(a);return}
     if(act==='del'){if(b.dataset.sure){const tpl=clone(S.tpl);
         if(st.sc==='date')setDayOv(tpl,sel,itemsFor(sel).filter(x=>x.id!==id));
@@ -1806,7 +1842,7 @@ root.addEventListener('click',e=>{
   else if(act==='unov'){saveTpl(setDayOv(clone(S.tpl),sel,null));render()}
   else if(act==='cancel'){editing=false;draft=null;render()}
   else if(act==='wedit'){editing=true;wedit=true;renderDay();window.scrollTo({top:0})}
-  else if(act==='newitem'){itemSheet(null)}
+  else if(act==='newitem'||act==='addday'){itemSheet(null)}
   else if(act==='newcat'){catSheet(null)}
   else if(act==='wdone'){editing=false;wedit=false;render()}
   else if(act==='wadd'){wkItemSheet(b.dataset.wd,null)}
