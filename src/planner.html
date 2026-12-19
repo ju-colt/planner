@@ -1010,7 +1010,7 @@ function renderWeekView(){
   return '<div class="wk-scroll"><div class="wk">'+cols+'</div></div>';
 }
 function erows(list,wd){
-  const opts=c=>catKeys().concat(['rest']).map(k=>'<option value="'+k+'"'+(k===c?' selected':'')+'>'+esc(cname(k))+'</option>').join('');
+  const opts=c=>catKeys().concat(['rest']).map(k=>'<option value="'+k+'"'+(k===c?' selected':'')+'>'+esc(cname(k))+'</option>').join('')+'<option value="__new">+ новая категория…</option>';
   const w=wd?' data-wd="'+wd+'"':'';let rows='';
   list.forEach((x,j)=>{rows+='<li class="erow"><input type="time"'+w+' data-j="'+j+'" data-f="s" value="'+x.s+'" aria-label="Начало"><input type="time"'+w+' data-j="'+j+'" data-f="e" value="'+x.e+'" aria-label="Конец">'+
     '<input class="et" id="jp-et-'+x.id+'"'+w+' data-j="'+j+'" data-f="t" value="'+esc(x.t)+'" aria-label="Название"><select'+w+' data-j="'+j+'" data-f="c" aria-label="Категория">'+opts(x.c)+'</select>'+
@@ -1803,7 +1803,8 @@ root.addEventListener('click',e=>{
 });
 root.addEventListener('submit',e=>{e.preventDefault();const id=e.target.id;if(id==='jp-keyform')submitKey();else if(id==='jp-buy-form')addBuy();else if(id==='jp-ev-form')addEv()});
 root.addEventListener('input',e=>{const el=e.target;if(editing&&el.dataset.j!==undefined)(el.dataset.wd?wdraft[el.dataset.wd]:draft)[+el.dataset.j][el.dataset.f]=el.value});
-root.addEventListener('change',e=>{const el=e.target;if(editing&&el.dataset.j!==undefined)(el.dataset.wd?wdraft[el.dataset.wd]:draft)[+el.dataset.j][el.dataset.f]=el.value});
+root.addEventListener('change',e=>{const el=e.target;if(editing&&el.dataset.j!==undefined&&el.value==='__new'&&!el.dataset.wd){const j=+el.dataset.j;catSheet(null,key=>{if(key&&draft&&draft[j])draft[j].c=key;closeSheet()});return}
+  if(editing&&el.dataset.j!==undefined)(el.dataset.wd?wdraft[el.dataset.wd]:draft)[+el.dataset.j][el.dataset.f]=el.value});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sheetOpen())closeSheet()});
 setInterval(()=>{if((KEY||DEMO)&&!editing&&!sheetOpen()&&tab==='day'&&sel===today())renderDay()},60000);
 setInterval(()=>{if(THEME==='auto'){const d=isDay();if(d!==document.getElementById('jp').classList.contains('day')&&!editing&&!sheetOpen())render()}},300000);
